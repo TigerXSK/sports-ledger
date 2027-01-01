@@ -127,6 +127,7 @@ footer{padding-block:30px 60px}summary{cursor:pointer;min-height:44px;display:fl
 </main>
 <footer class="wrap" hidden>
   <details id="setbox"><summary>設定</summary><form id="set" autocomplete="off" novalidate><div class="pair" id="obox" hidden><label>從哪一天開始記<input id="sfrom" type="date"></label><label>當時手上有多少錢<input id="sopen" inputmode="numeric"></label></div><label>餘額低於多少時提醒<input id="swarn" inputmode="numeric"></label><p id="serr" role="alert" class="trouble"></p><div class="row"><button class="main" id="ssave">儲存設定</button></div></form></details>
+  <details id="impbox"><summary>匯入帳目</summary><div style="max-width:560px;display:grid;gap:14px;margin-block:10px 24px"><label>選擇 Excel（.xlsx）或 CSV 檔，會先預覽，按確認才存入<input id="ifile" type="file" accept=".xlsx,.csv,text/csv" style="padding-top:8px"></label><p id="iinfo" role="status"></p><div class="row"><button type="button" class="main" id="igo" hidden>確認匯入</button><button type="button" class="del" id="iundo" hidden>撤回這次匯入</button></div></div></details>
   <button id="csv">下載帳目（CSV，可用 Excel 開啟）</button>
   <div id="who"><span id="me"></span><button id="logout">登出</button></div>
 </footer>
@@ -136,19 +137,22 @@ import {firebaseConfig} from './config.js';
 const SDK='https://www.gstatic.com/firebasejs/12.12.0/';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const IN=['經費收入','報帳入帳','期初餘額'],OUT=['羽球場地','桌球場地','壁球場地','球具用品','出遊活動','其他支出'];
-const PRICE={羽球場地:[160,250],桌球場地:[40,50],壁球場地:[80,150]};
 const CL={todo:'待送出',wait:'等待入帳',done:'已結清'};
 const p2=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date;return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const nt=n=>(+n).toLocaleString('zh-TW',{maximumFractionDigits:0});
 const step=(ym,k)=>{const[y,m]=ym.split('-').map(Number),t=y*12+m-1+k;return Math.floor(t/12)+'-'+p2(t%12+1)};
 const sign=e=>IN.includes(e.cat)?e.amount:-e.amount;
 const num=s=>{const t=String(s).replace(/[,\s元$]/g,'').replace(/[０-９]/g,c=>c.charCodeAt(0)-65296);return /^\d+$/.test(t)?+t:NaN};
-let A,F,auth,db=null,offs=[],E=[],S={warn:0},loaded=false,ready=false,locked=false,busy=false,edit=null,parts=[],touched=false,shown=60,year='',undoFn=null,tid=0;
+let A,F,auth,db=null,offs=[],E=[],S={warn:0},loaded=false,ready=false,locked=false,busy=false,edit=null,parts=[],touched=false,shown=60,year='',undoFn=null,tid=0,plan=null,done=null;
 
 const cat=()=>document.querySelector('[name=cat]:checked').value;
 const setCat=v=>{for(const r of document.getElementsByName('cat'))r.checked=r.value===v;kind()};
+// 快速價格：取同一種球最近 8 筆的單價，最多 3 種。價格變了，記過一次就會跟著更新
+function prices(c){if(!/場地$/.test(c))return[];const r=[];for(const e of E.filter(e=>e.cat===c).slice(-8).reverse()){
+  const k=+(e.memo.match(/[*x×](\d+)/i)?.[1]||1),u=/^[\d+*]+$/.test(e.calc)?e.calc.split('+').map(t=>parseInt(t)):[e.amount%k?e.amount:e.amount/k];
+  for(const x of u)if(x>0&&!r.includes(x)&&r.length<3)r.push(x)}return r.sort((a,b)=>a-b)}
 function kind(){const c=cat(),out=OUT.includes(c);$('claimbox').hidden=$('rbox').hidden=!out;
-  const pr=PRICE[c]||[];$('memo').placeholder=c==='經費收入'?'例如：1～3 月經費':'例如：兩面場地、羽球一桶';
+  const pr=prices(c);$('memo').placeholder=c==='經費收入'?'例如：1～3 月經費':'例如：兩面場地、羽球一桶';
   $('quick').innerHTML=pr.map(p=>`<button type="button" data-p="${+p}">＋${nt(p)}</button>`).join('')+(pr.length?'<button type="button" data-p="0">清除</button>':'');calc()}
 function calc(){$('calc').textContent=parts.length>1?parts.join('＋')+'＝'+nt(parts.reduce((a,b)=>a+b,0)):''}
 function blank(){edit=null;parts=[];touched=false;$('amount').value=$('memo').value='';$('date').value=today();$('claim').value='none';$('receipt').checked=false;$('openchip').hidden=true;if(cat()==='期初餘額')setCat('羽球場地');mode();kind()}
@@ -227,15 +231,60 @@ $('set').addEventListener('submit',async ev=>{ev.preventDefault();const w=num($(
 $('csv').onclick=()=>{let b=0;const q=s=>{s=String(s??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
   const t='\ufeff日期,類別,說明,算式,收入,支出,餘額,報帳,收據\r\n'+E.map(e=>{const s=sign(e);b+=s;return[e.date,q(e.cat),q(e.memo),q(e.calc),s>0?s:'',s<0?-s:'',b,CL[e.claim]||'',e.receipt?'有':''].join()}).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='體育課收支_'+today()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)};
+// 匯入：先預覽，按確認才寫入。已經有的帳目會略過，所以中斷後可以再匯入一次
+function parseCSV(t){const R=[];let r=[],c='',q=false;t=t.replace(/^\ufeff/,'');for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}else if(x==='"')q=true;else if(x===','){r.push(c);c=''}else if(x==='\n'){r.push(c.replace(/\r$/,''));R.push(r);r=[];c=''}else c+=x}if(c||r.length){r.push(c.replace(/\r$/,''));R.push(r)}return R.filter(x=>x.some(y=>y.trim()))}
+const key=e=>[e.date,e.cat,e.amount,e.memo].join('|'),total=a=>a.reduce((x,e)=>x+sign(e),0);
+// 讀 .xlsx：解開 zip，取出每張工作表的文字和數字，不執行任何公式或巨集
+async function readXLSX(buf){const v=new DataView(buf),u=new Uint8Array(buf),td=new TextDecoder();let z=u.length-22;while(z>=0&&v.getUint32(z,true)!==0x06054b50)z--;if(z<0)throw Error('這個 Excel 檔打不開。請用 Excel 另存成 .xlsx 後再試。');
+  const files={};let o=v.getUint32(z+16,true);for(let n=v.getUint16(z+10,true);n--;){const nl=v.getUint16(o+28,true);files[td.decode(u.subarray(o+46,o+46+nl))]=[v.getUint16(o+10,true),v.getUint32(o+20,true),v.getUint32(o+42,true)];o+=46+nl+v.getUint16(o+30,true)+v.getUint16(o+32,true)}
+  const xml=async n=>{const f=files[n];if(!f)return null;const b=f[2]+30+v.getUint16(f[2]+26,true)+v.getUint16(f[2]+28,true),d=u.subarray(b,b+f[1]);
+    return new DOMParser().parseFromString(f[0]?await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():td.decode(d),'text/xml')};
+  const all=(x,t)=>x?[...x.getElementsByTagNameNS('*',t)]:[],txt=x=>all(x,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
+  const ss=all(await xml('xl/sharedStrings.xml'),'si').map(txt),rel=Object.fromEntries(all(await xml('xl/_rels/workbook.xml.rels'),'Relationship').map(r=>[r.getAttribute('Id'),r.getAttribute('Target')])),out=[];
+  for(const sh of all(await xml('xl/workbook.xml'),'sheet')){const t=rel[[...sh.attributes].find(a=>a.localName==='id'&&a.prefix)?.value]||'',R=[];
+    for(const c of all(await xml(t[0]==='/'?t.slice(1):'xl/'+t),'c')){const m=c.getAttribute('r').match(/^([A-Z]+)(\d+)$/),k=[...m[1]].reduce((a,x)=>a*26+x.charCodeAt(0)-64,0)-1,ty=c.getAttribute('t'),val=all(c,'v')[0]?.textContent??'';
+      (R[m[2]-1]??=[])[k]=ty==='s'?ss[+val]:ty==='inlineStr'?txt(c):val}out.push(R)}
+  return out}
+const guess=(t,a)=>/^交接前餘額|^期初/.test(t)?'期初餘額':a>0?'經費收入':/出遊|保險/.test(t)?'出遊活動':/乖乖|電池/.test(t)?'其他支出':/換線|握把|^羽球/.test(t)?'球具用品':t.includes('羽球')?'羽球場地':t.includes('桌球')?'桌球場地':t.includes('壁球')?'壁球場地':'其他支出';
+// 認得三種表：下載的帳目（收入／支出）、2027 記帳表（金額）、舊收支表（事項／收支，民國日期）
+function readRows(sheets){let R,hi=-1;for(const x of sheets){hi=Array.from(x.slice(0,10)).findIndex(r=>{const h=(r||[]).map(c=>String(c??'').trim());return h.includes('日期')&&(h.includes('收支')&&h.includes('事項')||h.includes('類別')&&(h.includes('金額')||h.includes('收入')&&h.includes('支出')))});if(hi>=0){R=x;break}}
+  if(hi<0)throw Error('找不到帳目。表格要有「日期、類別、收入、支出」，或舊表的「日期、事項、收支」欄位。');
+  const h=Array.from(R[hi],c=>String(c??'').trim()),out=[];
+  for(let i=hi+1;i<R.length;i++){const r=R[i]||[],g=n=>{const k=h.indexOf(n);return k<0?'':String(r[k]??'').trim().replace(/^'(?=[=+\-@])/,'')},ds=g('日期'),n=x=>x===''?0:Number(x.replace(/[,\s元]/g,''));
+    if(/^(結餘|合計|總計|小計)/.test(ds)||!ds&&!g('收支')&&!g('金額')&&!g('收入')&&!g('支出'))continue;
+    let m=ds.match(/^(\d{2,4})[-\/.](\d{1,2})[-\/.](\d{1,2})(.*)$/),date='';
+    if(m)date=(+m[1]<1000?+m[1]+1911:m[1])+'-'+p2(m[2])+'-'+p2(m[3]);else if(/^\d{5}(\.\d+)?$/.test(ds))date=new Date(Date.UTC(1899,11,30)+Math.floor(ds)*864e5).toISOString().slice(0,10);
+    const old=h.includes('收支'),v=old?n(g('收支')):0,c=old?guess(g('事項'),v):g('類別'),a=old?Math.abs(v):n(h.includes('金額')?g('金額'):g(IN.includes(c)?'收入':'支出')),chk=date&&new Date(date+'T00:00Z');
+    if(!date||isNaN(chk)||chk.toISOString().slice(0,10)!==date||!(IN.includes(c)||OUT.includes(c))||!Number.isInteger(a)||a<0||a>1e7)throw Error(`第 ${i+1} 列的日期、類別或金額看不懂，沒有匯入任何資料。`);
+    const note=g('備註'),sum=old&&/^[\d+*]+$/.test(note)?note:g('算式'),memo=(g('事項')||g('說明'))+(note&&note!==sum?`（${note}）`:'')+(m&&m[4].trim()?`（原日期 ${ds}）`:'');
+    out.push({date,cat:c,amount:a,memo:memo.slice(0,200),calc:sum.slice(0,500),claim:Object.keys(CL).find(k=>CL[k]===g('報帳'))||'none',receipt:g('收據')==='有',at:date+'T00:00:00.'+String(i).padStart(6,'0')})}
+  if(!out.length)throw Error('這個檔案裡沒有帳目。');return out}
+function preview(rows){const have={};for(const e of E)have[key(e)]=(have[key(e)]||0)+1;
+  const open=rows.filter(e=>e.cat==='期初餘額'),cur=E.find(e=>e.cat==='期初餘額');if(open.length>1)throw Error('檔案裡有兩筆以上的期初餘額，請先檢查。');
+  const add=rows.filter(e=>e.cat!=='期初餘額'&&!(have[key(e)]-->0)),o=open[0],swap=o&&(!cur||o.date<cur.date)?o:null;
+  plan={add,swap,cur};const after=total(E)+total(add)+(swap?swap.amount-(cur?.amount||0):0),n=add.length+(swap?1:0);
+  $('iinfo').textContent=n?`會新增 ${add.length} 筆${rows.length-open.length-add.length?`，略過已經有的 ${rows.length-open.length-add.length} 筆`:''}。${swap?`期初餘額${cur?`從 ${nt(cur.amount)}（${cur.date.replace(/-/g,'/')}）`:''}改為 ${nt(swap.amount)}（${swap.date.replace(/-/g,'/')}）。`:''}餘額會從 ${nt(total(E))} 變成 ${nt(after)} 元。`:'檔案裡的帳目都已經在網頁上，不用匯入。';
+  $('igo').hidden=!n}
+async function each(a,f,label){let i=0,ok=0;await Promise.all([...Array(8)].map(async()=>{while(i<a.length){const x=a[i++];try{await f(x)}catch(e){i=a.length;throw e}$('iinfo').textContent=`${label} ${++ok} / ${a.length}，請不要關閉頁面。`}}))}
+$('ifile').onchange=async ev=>{const f=ev.target.files[0];plan=null;$('igo').hidden=true;$('iinfo').textContent='';if(!f)return;if(!ready)return $('iinfo').textContent='帳目還沒讀取完成，請稍候再選一次。';
+  try{if(f.size>1e7)throw Error('檔案太大了，請確認選對檔案。');const b=await f.arrayBuffer();let t;if(/\.xlsx$/i.test(f.name))t=await readXLSX(b);else if(/\.csv$/i.test(f.name)){let x;try{x=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{x=new TextDecoder('big5').decode(b)}t=[parseCSV(x)]}else throw Error('請選 .xlsx 或 .csv 檔。舊的 .xls 請先用 Excel 另存成 .xlsx。');preview(readRows(t))}catch(e){$('iinfo').textContent=e.message}};
+$('igo').onclick=async()=>{if(!plan||busy)return;const{add,swap,cur}=plan;busy=true;$('igo').hidden=true;const ids=[];done={ids,cur,oid:swap?cur?.id||'opening':null};
+  const jobs=add.map(e=>({ref:F.doc(F.collection(db,'entries')),e}));if(swap)jobs.push({ref:ent(done.oid),e:swap});
+  try{await put(each(jobs,async j=>{await F.setDoc(j.ref,j.e);if(j.e!==swap)ids.push(j.ref.id)},'正在匯入'));$('iinfo').textContent=`匯入完成，共 ${add.length} 筆。現在餘額 ${nt(total(E))} 元。`;$('ifile').value=''}
+  catch(e){$('iinfo').textContent='匯入中斷了。重新選擇同一個檔案，會接著匯入剩下的部分。'+(e?.code==='permission-denied'?'（你目前沒有記帳權限）':'')}
+  plan=null;busy=false;$('iundo').hidden=!ids.length;draw()};
+$('iundo').onclick=async()=>{if(!done||busy)return;const d=done;busy=true;$('iundo').hidden=true;
+  try{await put(each([...d.ids],id=>F.deleteDoc(ent(id)),'正在撤回'));if(d.oid)await put(d.cur?F.setDoc(ent(d.oid),clean(d.cur)):F.deleteDoc(ent(d.oid)));done=null;$('iinfo').textContent=`已撤回。現在餘額 ${nt(total(E))} 元。`}
+  catch(e){$('iundo').hidden=false;$('iinfo').textContent='撤回中斷了，請再按一次。'}busy=false;draw()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(!touched&&!edit)$('date').value=today();draw()}});
 
 // 登入前或沒有權限時，帳目完全不讀取；登出時把畫面上的資料清掉
 function gate(t,p,login,other){offs.forEach(f=>f());offs=[];E=[];S={warn:0};loaded=ready=locked=false;undoFn=null;$('toast').hidden=true;
   for(const k of['list','months','split','claims','note','ge'])$(k).textContent='';for(const k of['bal','k1','k2','k3','k4'])$(k).textContent='—';
-  $('top').classList.remove('low');$('say').textContent='登入後顯示';$('q').value=$('fc').value='';blank();
+  $('top').classList.remove('low');$('say').textContent='登入後顯示';$('q').value=$('fc').value=$('ifile').value=$('iinfo').textContent='';plan=null;done=null;$('igo').hidden=$('iundo').hidden=true;blank();
   document.querySelector('main').hidden=document.querySelector('footer').hidden=true;$('gate').hidden=false;$('gt').textContent=t;$('gp').textContent=p;$('login').hidden=!login;$('other').hidden=!other}
 function enter(user,role){
-  locked=role!=='edit';$('gate').hidden=true;document.querySelector('main').hidden=document.querySelector('footer').hidden=false;$('f').hidden=$('setbox').hidden=locked;
+  locked=role!=='edit';$('gate').hidden=true;document.querySelector('main').hidden=document.querySelector('footer').hidden=false;$('f').hidden=$('setbox').hidden=$('impbox').hidden=locked;
   $('me').textContent=user.email+(locked?'（只能檢視）':'（可以記帳）');$('say').textContent=$('list').textContent='正在讀取帳目…';
   const timer=setTimeout(()=>{$('note').textContent='連線比較慢，帳目可能還不是最新的。會繼續嘗試。'},10000);
   const dead=e=>{clearTimeout(timer);if(e.code==='permission-denied')gate('這個帳號的權限已經變更','請和管理帳目的人確認。',false,true);else{ready=false;$('note').textContent='和資料的連線中斷了，請重新整理頁面。'}};
