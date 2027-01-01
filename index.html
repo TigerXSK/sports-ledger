@@ -181,10 +181,12 @@ const saved=()=>{try{return localStorage.getItem('theme')}catch{return null}};pa
       <label><input type="radio" name="cat" id="cat4" value="球具用品"><span>球具</span></label>
       <label><input type="radio" name="cat" id="cat5" value="出遊活動"><span>出遊</span></label>
       <label><input type="radio" name="cat" id="cat6" value="其他支出"><span>其他</span></label>
+      <label><input type="radio" name="cat" id="catnew" value=""><span>＋ 自己取名</span></label>
       <label class="in"><input type="radio" name="cat" id="cat7" value="經費收入"><span>收到經費</span></label>
       <label class="in"><input type="radio" name="cat" id="cat8" value="報帳入帳"><span>報帳入帳</span></label>
       <label class="in" id="openchip" hidden><input type="radio" name="cat" id="cat9" value="期初餘額"><span>期初餘額</span></label>
     </div></fieldset>
+    <label id="namebox" hidden>新類別名稱（會算成支出）<input id="catname" maxlength="12" placeholder="例如：壘球場地"></label>
     <details id="fee"><summary>台大新體算價</summary><div class="feebox">
       <fieldset><legend>時段</legend><div class="chips"><label><input type="radio" name="pk" id="pk0" value="0" checked><span>離峰</span></label><label><input type="radio" name="pk" id="pk1" value="1"><span>尖峰</span></label></div></fieldset>
       <p class="fine">週一至週五 17:00 前是離峰；晚上、週六日和政府調整放假日是尖峰。</p>
@@ -206,7 +208,7 @@ const saved=()=>{try{return localStorage.getItem('theme')}catch{return null}};pa
   <div class="pn p-form" id="ph" hidden inert aria-hidden="true"></div>
   <div class="mid">
   <section class="pn p-list"><div id="duebox" hidden><h2>等待報帳</h2><div id="claims"></div></div><h2>帳目</h2>
-    <div class="find"><input id="q" type="search" placeholder="搜尋說明、日期、金額" aria-label="搜尋帳目"><select id="fc" aria-label="篩選類別"><option value="">全部類別</option><option>羽球場地</option><option>桌球場地</option><option>壁球場地</option><option>球具用品</option><option>出遊活動</option><option>其他支出</option><option>經費收入</option><option>報帳入帳</option></select></div>
+    <div class="find"><input id="q" type="search" placeholder="搜尋說明、日期、金額" aria-label="搜尋帳目"><select id="fc" aria-label="篩選類別"><option value="">全部類別</option><option>羽球場地</option><option>桌球場地</option><option>壁球場地</option><option>球具用品</option><option>出遊活動</option><option id="fcx">其他支出</option><option>經費收入</option><option>報帳入帳</option></select></div>
     <div class="scroll"><div id="list"><p class="empty">正在讀取帳目…</p></div><button id="more" hidden style="margin-top:14px">顯示更早的帳目</button></div>
   </section>
   <section class="pn p-stat">
@@ -222,7 +224,7 @@ const saved=()=>{try{return localStorage.getItem('theme')}catch{return null}};pa
   </section>
   </div>
   <aside class="pn p-help"><h2>使用說明</h2>
-    <details open><summary>記一筆帳</summary><ol><li>選類別。</li><li>填金額，或按下方常用的價格。</li><li>確認日期，需要時寫說明。</li><li>按「記下這筆」。記錯了可以馬上按「復原」。</li></ol></details>
+    <details open><summary>記一筆帳</summary><ol><li>選類別。沒有適合的就按「＋ 自己取名」，記過的名稱會留下來。</li><li>填金額，或按下方常用的價格。</li><li>確認日期，需要時寫說明。</li><li>按「記下這筆」。記錯了可以馬上按「復原」。</li></ol></details>
     <details><summary>算台大場地費</summary><ol><li>選羽球、桌球或壁球，打開「台大新體算價」。</li><li>選時段、身分、場地數和時數，按「加入」。</li><li>有兩種價格時，改好選項再按一次「加入」，金額會加在一起。</li></ol><p>其他場館直接填金額。</p></details>
     <details><summary>修改或刪除</summary><p>在「帳目」點那一筆，會跳出修改視窗。按「儲存」才會存，按「刪除」會刪掉這筆。按右上角 ✕ 或點視窗旁邊會關閉，不會儲存。</p></details>
     <details><summary>報帳</summary><ol><li>記帳時把「報帳」選成「待送出」。</li><li>送出後，在「帳目」上方按「已送出」。</li><li>錢收到後按「款項已入帳」，會自動記一筆收入。</li></ol></details>
@@ -240,6 +242,9 @@ import {firebaseConfig} from './config.js';
 const SDK='https://www.gstatic.com/firebasejs/12.12.0/';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const IN=['經費收入','報帳入帳','期初餘額'],OUT=['羽球場地','桌球場地','壁球場地','球具用品','出遊活動','其他支出'];
+// 自己取名的類別：從帳目裡找出來，一律算支出。TAKEN 是圖表和收入用到的名稱，不能重複
+const isOut=c=>!IN.includes(c),own=()=>[...new Set(E.map(e=>e.cat).filter(c=>isOut(c)&&!OUT.includes(c)))].sort((a,b)=>a.localeCompare(b,'zh-Hant')),cats=()=>[...OUT,...own()];
+const ALIAS={羽球:'羽球場地',桌球:'桌球場地',壁球:'壁球場地',球具:'球具用品',出遊:'出遊活動',其他:'其他支出'},TAKEN=[...IN,'收到經費','前一年留下','先墊的錢','補前一年透支','目前餘額','年底餘額'],tidy=t=>{t=t.trim().replace(/\s+/g,' ');return Object.hasOwn(ALIAS,t)?ALIAS[t]:t};
 const CL={todo:'待送出',wait:'等待入帳',done:'已結清'};
 const p2=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date;return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const nt=n=>(+n).toLocaleString('zh-TW',{maximumFractionDigits:0});
@@ -262,8 +267,12 @@ addEventListener('storage',e=>{if(e.key==='theme')wear(e.newValue);if(e.key==='t
 const ink=()=>{const b=document.querySelector('#tabs [aria-current=true]');if(b?.offsetWidth)document.querySelector('#tabs i').style.transform=`translateX(${b.offsetLeft}px) scaleX(${b.offsetWidth/100})`};
 const tab=t=>{const m=document.querySelector('main'),same=m.dataset.tab===t;m.dataset.tab=t;for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-current',b.dataset.tab===t||(t==='form'&&b.dataset.tab==='list'&&innerWidth>860));ink();if(t==='stat'){cum(!same);flow()}
   if(!same)document.querySelector(t==='form'&&innerWidth>860?'.p-list':'.p-'+t)?.animate(calm.matches?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:calm.matches?120:380,easing:'cubic-bezier(.32,.72,0,1)'})};
-const cat=()=>document.querySelector('[name=cat]:checked').value;
-const setCat=v=>{for(const r of document.getElementsByName('cat'))r.checked=r.value===v;kind()};
+const cat=()=>document.querySelector('[name=cat]:checked').value||tidy($('catname').value);
+const setCat=v=>{const r=[...document.getElementsByName('cat')].find(r=>r.value===v)||$('catnew');r.checked=true;if(r===$('catnew')&&tidy($('catname').value)!==v)$('catname').value=v;kind()};
+let chipKey='[]';
+function chips(){const o=own(),k=JSON.stringify(o);if(k===chipKey)return;chipKey=k;const c=cat(),f=$('fc').value;
+  document.querySelectorAll('#cats .own,#fc .own').forEach(x=>x.remove());$('catnew').parentElement.insertAdjacentHTML('beforebegin',o.map(t=>`<label class="own"><input type="radio" name="cat" value="${esc(t)}"><span>${esc(t)}</span></label>`).join(''));
+  $('fcx').insertAdjacentHTML('afterend',o.map(t=>`<option class="own">${esc(t)}</option>`).join(''));$('fc').value=[...$('fc').options].some(x=>x.value===f)?f:'';setCat(c)}
 // 快速價格：取同一種球最近 8 筆的單價，最多 3 種。價格變了，記過一次就會跟著更新
 function prices(c){if(!/場地$/.test(c))return[];const r=[];for(const e of E.filter(e=>e.cat===c).slice(-8).reverse()){
   const k=+(e.memo.match(/[*x×](\d+)/i)?.[1]||1),u=/^[\d+*]+$/.test(e.calc)?e.calc.split('+').map(t=>parseInt(t)):[e.amount%k?e.amount:e.amount/k];
@@ -275,12 +284,12 @@ function fee(){const c=cat();$('fee').hidden=!FEE[c];if(!FEE[c])return;$('roombo
   const u=unitFee(),n=$('courts').value*$('hours').value;$('feeadd').textContent=n>1?`加入 ${nt(u)} × ${n} ＝ ${nt(u*n)} 元`:`加入 ${nt(u)} 元`}
 function peak(){const w=new Date($('date').value+'T00:00').getDay();$(w===0||w===6?'pk1':'pk0').checked=true;fee()}
 function addParts(a){const v=num($('amount').value)||0;if(parts.reduce((x,y)=>x+y,0)!==v)parts=v?[v]:[];parts.push(...a);$('amount').value=parts.reduce((x,y)=>x+y,0);calc()}
-function kind(){const c=cat(),out=OUT.includes(c);$('claimbox').hidden=$('rbox').hidden=!out;
+function kind(){const c=cat(),out=isOut(c);$('namebox').hidden=!$('catnew').checked;$('claimbox').hidden=$('rbox').hidden=!out;
   const pr=prices(c);$('memo').placeholder=c==='經費收入'?'例如：1～3 月經費':'例如：兩面場地、羽球一桶';
   $('quick').innerHTML=pr.map(p=>`<button type="button" data-p="${+p}">＋${nt(p)}</button>`).join('')+(pr.length||FEE[c]?'<button type="button" data-p="0">清除</button>':'');calc();fee()}
 function calc(){$('calc').textContent=parts.length>1?parts.join('＋')+'＝'+nt(parts.reduce((a,b)=>a+b,0)):''}
 // 修改時把表單移到視窗裡，關閉後移回原位，並還原修改前正在填的內容
-const KEEP=['amount','memo','date','claim','idc','room','courts','hours'],snap=()=>JSON.stringify([cat(),KEEP.map(k=>$(k).value),$('receipt').checked,$('mix').checked,$('pk1').checked]);
+const KEEP=['catname','amount','memo','date','claim','idc','room','courts','hours'],snap=()=>JSON.stringify([cat(),KEEP.map(k=>$(k).value),$('receipt').checked,$('mix').checked,$('pk1').checked]);
 let draft=null,first0='';
 // 視窗開著時，左邊放一份原本表單的樣子（只供看，不能按），畫面才不會空一塊
 function still(){const r=$('ph').shadowRoot||$('ph').attachShadow({mode:'open'}),c=$('f').cloneNode(true),a=$('f').querySelectorAll('select');c.className='';c.querySelectorAll('select').forEach((x,i)=>x.selectedIndex=a[i].selectedIndex);r.replaceChildren(document.querySelector('style').cloneNode(true),c)}
@@ -291,18 +300,18 @@ function shut(ghost){const d=$('dlg');if(!d.contains($('f')))return;const y=d.sc
   if(!draft)return;const[c,v,r,m,k]=JSON.parse(draft.s);setCat(c);KEEP.forEach((x,i)=>$(x).value=v[i]);$('receipt').checked=r;$('mix').checked=m;$(k?'pk1':'pk0').checked=true;parts=draft.parts;touched=draft.touched;$('fee').open=draft.fee;draft=null;calc();fee()}
 function leave(){if(busy||!edit)return;const ch=snap()!==first0;blank();lit();if(ch)toast('已關閉，修改沒有儲存')}
 const lit=()=>{for(const b of document.querySelectorAll('#list .item'))b.classList.toggle('on',b.dataset.id===edit)};
-function blank(){const c=lift();edit=null;parts=[];touched=false;$('mix').checked=false;$('idc').value=$('room').value='0';$('courts').value=$('hours').value='1';$('amount').value=$('memo').value='';$('date').value=today();$('claim').value='none';$('receipt').checked=false;$('openchip').hidden=true;if(cat()==='期初餘額')setCat('羽球場地');mode();kind();peak();shut(c)}
+function blank(){const c=lift(),k=cat();$('catname').value='';edit=null;parts=[];touched=false;$('mix').checked=false;$('idc').value=$('room').value='0';$('courts').value=$('hours').value='1';$('amount').value=$('memo').value='';$('date').value=today();$('claim').value='none';$('receipt').checked=false;$('openchip').hidden=true;setCat(k==='期初餘額'?'羽球場地':k);mode();peak();shut(c)}
 function mode(){$('ft').textContent=edit?'修改這筆':'記一筆';$('save').textContent=edit?'儲存':'記下這筆';$('cancel').hidden=$('del').hidden=!edit;$('err').textContent='';const e=edit&&E.find(x=>x.id===edit);$('byline').hidden=!e||!SIGN;$('byline').textContent=e?byline(e):''}
-function open(id){const e=E.find(x=>x.id===id);if(!e||locked||busy)return;ending?.();if(!edit)still(),draft={s:snap(),parts,touched,fee:$('fee').open};edit=id;parts=[];touched=true;$('openchip').hidden=e.cat!=='期初餘額';$('amount').value=e.amount;$('date').value=e.date;$('memo').value=e.memo;$('claim').value=e.claim;$('receipt').checked=e.receipt;setCat(e.cat);peak();mode();lit();first0=snap();$('fee').open=false;$('ph').hidden=false;$('dlg').append($('f'));if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
+function open(id){const e=E.find(x=>x.id===id);if(!e||locked||busy)return;ending?.();if(!edit)still(),draft={s:snap(),parts,touched,fee:$('fee').open};edit=id;parts=[];touched=true;$('openchip').hidden=e.cat!=='期初餘額';$('catname').value='';$('amount').value=e.amount;$('date').value=e.date;$('memo').value=e.memo;$('claim').value=e.claim;$('receipt').checked=e.receipt;setCat(e.cat);peak();mode();lit();first0=snap();$('fee').open=false;$('ph').hidden=false;$('dlg').append($('f'));if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
 
 const start=()=>E.find(e=>e.cat==='期初餘額')?.date||'';
-const spend=ym=>E.reduce((a,e)=>a+(OUT.includes(e.cat)&&e.date.startsWith(ym)?e.amount:0),0);
+const spend=ym=>E.reduce((a,e)=>a+(isOut(e.cat)&&e.date.startsWith(ym)?e.amount:0),0);
 const got=ym=>E.reduce((a,e)=>a+(e.cat==='經費收入'&&e.date.startsWith(ym)?e.amount:0),0);
 function head(){
   const now=today().slice(0,7),bal=E.reduce((a,e)=>a+sign(e),0),f=E.findLast(e=>e.cat==='經費收入'),from=(E[0]?.date||now).slice(0,7),y=now.slice(0,4);let n=0,t=0;
   for(let m=step(now,-1);m>=from&&n<6;m=step(m,-1)){n++;t+=spend(m)}
   const avg=n?t/n:0;
-  $('bal').textContent=nt(bal);$('k1').textContent=nt(spend(now));$('k2').textContent=n?nt(avg):'滿一個月後顯示';$('k3').textContent=n?(avg?(Math.max(0,bal)/avg).toFixed(1)+' 個月':'目前沒有支出'):'滿一個月後顯示';$('k4').textContent=f?nt(f.amount):'還沒有紀錄';$('l4').textContent='最近一次經費'+(f?`（${+f.date.slice(5,7)}/${+f.date.slice(8)}）`:'');$('k4').style.fontSize=f?'':'17px';
+  $('bal').textContent=nt(bal);$('k1').textContent=nt(spend(now));$('k2').textContent=n?nt(avg):'滿一個月後顯示';$('k3').textContent=n?(avg?(Math.max(0,bal)/avg).toFixed(1)+' 個月':'目前沒有支出'):'滿一個月後顯示';$('k4').textContent=f?nt(f.amount):'還沒有紀錄';$('l4').textContent='最近一次經費'+(f?`（${f.date.replace(/-0?/g,'/')}）`:'');$('k4').style.fontSize=f?'':'17px';
   for(const k of['k2','k3'])$(k).style.fontSize=n?'':'17px';
   const low=bal<S.warn;$('top').classList.toggle('low',low);
   $('say').textContent=bal<0?'餘額是負的，請檢查期初餘額或經費有沒有漏記':low?`低於 ${nt(S.warn)} 元提醒線`:`${y} 年已收到經費 ${nt(got(y))} 元`}
@@ -316,18 +325,18 @@ function list(){
     h+=`<button type="button" class="item${e.id===edit?' on':''}" data-id="${esc(e.id)}"><span class="n" style="text-align:start">${d.getMonth()+1}/${d.getDate()}</span><span>${esc(e.cat)}</span><span class="n${s>0?' plus':''}">${s>0?'+':'−'}${nt(Math.abs(s))}</span><small>週${'日一二三四五六'[d.getDay()]}</small><small>${esc(more)}</small><small class="n">餘 ${nt(e.bal)}</small></button>`}
   $('list').innerHTML=h||`<p class="empty">${E.length?'找不到符合的帳目。':'還沒有帳目。記下第一筆後會出現在這裡。'}</p>`;$('more').hidden=rows.length<=shown}
 // 金流圖：來源 → 這一年可用的錢 → 各類支出和剩下的錢。兩邊總和一定相等，透支時會多一條「先墊的錢」
-function flowData(y){const sum=f=>E.reduce((a,e)=>a+(f(e)?(OUT.includes(e.cat)?e.amount:sign(e)):0),0),n=f=>E.filter(f).length,now=y===today().slice(0,4);
-  const prev=E.reduce((a,e)=>a+(e.date.slice(0,4)<y?sign(e):0),0),end=E.reduce((a,e)=>a+(e.date.slice(0,4)<=y?sign(e):0),0),yr=c=>e=>e.cat===c&&e.date.startsWith(y),spent=OUT.reduce((a,c)=>a+sum(yr(c)),0);
+function flowData(y){const sum=f=>E.reduce((a,e)=>a+(f(e)?(isOut(e.cat)?e.amount:sign(e)):0),0),n=f=>E.filter(f).length,now=y===today().slice(0,4);
+  const prev=E.reduce((a,e)=>a+(e.date.slice(0,4)<y?sign(e):0),0),end=E.reduce((a,e)=>a+(e.date.slice(0,4)<=y?sign(e):0),0),yr=c=>e=>e.cat===c&&e.date.startsWith(y),all=cats(),spent=all.reduce((a,c)=>a+sum(yr(c)),0);
   const src=[['前一年留下',Math.max(0,prev),1],['期初餘額',sum(yr('期初餘額')),1],['收到經費',sum(yr('經費收入')),0,n(yr('經費收入'))],['報帳入帳',sum(yr('報帳入帳')),0,n(yr('報帳入帳'))],['先墊的錢',Math.max(0,-end),1]];
-  const use=[...OUT.map(c=>[c,sum(yr(c)),0,n(yr(c)),spent]).sort((a,b)=>b[1]-a[1]),['補前一年透支',Math.max(0,-prev),1],[now?'目前餘額':'年底餘額',Math.max(0,end),1]];
+  const use=[...all.map(c=>[c,sum(yr(c)),0,n(yr(c)),spent]).sort((a,b)=>b[1]-a[1]),['補前一年透支',Math.max(0,-prev),1],[now?'目前餘額':'年底餘額',Math.max(0,end),1]];
   return[src,use].map(a=>a.filter(x=>x[1]>0))}
-function flow(){const W=$('flow').clientWidth;if(!W||!loaded)return;const[src,use]=flowData(year),tot=use.reduce((a,x)=>a+x[1],0);$('flowinfo').textContent=tot?'點一條線，看是什麼錢。':'';
+function flow(){const W=$('flow').clientWidth,all=cats(),fit=t=>t.length>(W<480?6:8)?t.slice(0,W<480?5:7)+'…':t;if(!W||!loaded)return;const[src,use]=flowData(year),tot=use.reduce((a,x)=>a+x[1],0);$('flowinfo').textContent=tot?'點一條線，看是什麼錢。':'';
   if(!tot)return $('flow').innerHTML=`<p class="empty">${esc(year)} 年還沒有金流。</p>`;
-  const k=230/tot,top=56,slot=x=>Math.max(x[1]*k,38)+8,hs=a=>a.reduce((s,x)=>s+slot(x),0),H=Math.max(hs(src),hs(use),230),lw=W<480?76:100,rw=W<480?92:130,x0=lw,x1=W-rw-8,xm=Math.round((x0+x1)/2)-4,py=top+(H-230)/2;
+  const k=230/tot,top=56,slot=x=>Math.max(x[1]*k,38)+8,hs=a=>a.reduce((s,x)=>s+slot(x),0),H=Math.max(hs(src),hs(use),230),lw=W<480?84:100,rw=W<480?92:130,x0=lw,x1=W-rw-8,xm=Math.round((x0+x1)/2)-4,py=top+(H-230)/2;
   const side=(a,left)=>{let y=top+(H-hs(a))/2,q=py;return a.map(([t,v,keep,n,all])=>{const h=Math.max(v*k,1.5),sh=slot([t,v]),ny=y+(sh-h)/2,pa=left?x0+8:xm+8,pb=left?xm:x1,ya=left?ny:q,yb=left?q:ny,m=(pa+pb)/2,c=keep?'keep':'go',tx=left?x0-8:x1+16,g=h>5?.75:0;
     const pct=all?Math.round(v/all*100):0,info=`${t}：${nt(v)} 元`+(n?`，共 ${n} 筆`:'')+(all?`，占支出 ${pct<1?'不到 1':pct}%`:'');
-    const out=`<g tabindex="0" role="img" aria-label="${esc(info)}" data-info="${esc(info)}"><rect class="hit" x="${left?0:xm+8}" y="${y}" width="${left?xm:W-xm-8}" height="${sh}"/><path class="band ${c}" d="M${pa} ${ya+g}C${m} ${ya+g} ${m} ${yb+g} ${pb} ${yb+g}V${yb+h-g}C${m} ${yb+h-g} ${m} ${ya+h-g} ${pa} ${ya+h-g}Z"/><rect class="${c}" x="${left?x0:x1}" y="${ny}" width="8" height="${h}" rx="${Math.min(3,h/2)}"/><text x="${tx}" y="${y+sh/2-3}" text-anchor="${left?'end':'start'}">${esc(t)}</text><text class="v" x="${tx}" y="${y+sh/2+15}" text-anchor="${left?'end':'start'}">${nt(v)}</text></g>`;y+=sh;q+=v*k;return out}).join('')};
-  const val=(a,t)=>a.find(x=>x[0]===t)?.[1]||0,debt=val(src,'先墊的錢'),old=val(use,'補前一年透支'),out=use.reduce((a,x)=>a+(OUT.includes(x[0])?x[1]:0),0),left=val(use,'目前餘額')+val(use,'年底餘額'),
+    const out=`<g tabindex="0" role="img" aria-label="${esc(info)}" data-info="${esc(info)}"><rect class="hit" x="${left?0:xm+8}" y="${y}" width="${left?xm:W-xm-8}" height="${sh}"/><path class="band ${c}" d="M${pa} ${ya+g}C${m} ${ya+g} ${m} ${yb+g} ${pb} ${yb+g}V${yb+h-g}C${m} ${yb+h-g} ${m} ${ya+h-g} ${pa} ${ya+h-g}Z"/><rect class="${c}" x="${left?x0:x1}" y="${ny}" width="8" height="${h}" rx="${Math.min(3,h/2)}"/><text x="${tx}" y="${y+sh/2-3}" text-anchor="${left?'end':'start'}">${esc(fit(t))}</text><text class="v" x="${tx}" y="${y+sh/2+15}" text-anchor="${left?'end':'start'}">${nt(v)}</text></g>`;y+=sh;q+=v*k;return out}).join('')};
+  const val=(a,t)=>a.find(x=>x[0]===t)?.[1]||0,debt=val(src,'先墊的錢'),old=val(use,'補前一年透支'),out=use.reduce((a,x)=>a+(all.includes(x[0])?x[1]:0),0),left=val(use,'目前餘額')+val(use,'年底餘額'),
     say=`${esc(year)} 年一共有 ${nt(tot-debt)} 元可以用，${old?`先補前一年透支 ${nt(old)} 元，`:''}花了 ${nt(out)} 元，${debt?`不夠 ${nt(debt)} 元，要有人先墊`:`${year===today().slice(0,4)?'目前':'年底'}還剩 ${nt(left)} 元`}。線越粗，錢越多。`;
   $('flow').innerHTML=`<p class="say">${say}</p><svg viewBox="0 0 ${W} ${top+H+4}" height="${top+H+4}" role="group" aria-label="${esc(year)} 年金流圖"><text class="cap" x="0" y="15">錢從哪裡來</text><text class="cap" x="${W}" y="15" text-anchor="end">花到哪裡</text>${side(src,1)}${side(use,0)}<rect class="go" x="${xm}" y="${py}" width="8" height="230" rx="3"/><text x="${xm+8}" y="${py-10}" text-anchor="end">可用 ${nt(tot)}</text></svg>`}
 // 剩下的錢：把每一筆收入和支出累加起來，看每一天手上剩多少
@@ -365,8 +374,9 @@ function charts(){
   const w=E.filter(e=>e.claim==='todo'||e.claim==='wait');
   $('claims').innerHTML=w.map(e=>`<div class="claim"><span>${esc(e.memo||e.cat)}<br><small class="fine">${esc(e.date.replace(/-/g,'/'))}・${CL[e.claim]}</small></span><span class="n">${nt(e.amount)}</span>${locked?'':`<button type="button" data-claim="${esc(e.id)}">${e.claim==='todo'?'已送出':'款項已入帳'}</button>`}</div>`).join('');$('duebox').hidden=!w.length}
 function settings(){const first=S.got&&!S.has;$('obox').hidden=!first||!!E.length;if($('set').contains(document.activeElement))return;$('sfrom').value=today().slice(0,4)+'-01-01';$('swarn').value=S.warn||''}
-function draw(){if(!loaded)return;head();list();charts();kind();settings()}
+function draw(){if(!loaded)return;chips();head();list();charts();kind();settings()}
 function toast(t,fn){clearTimeout(tid);$('tt').textContent=t;undoFn=fn||null;$('undo').hidden=!fn;$('toast').hidden=false;tid=setTimeout(()=>$('toast').hidden=true,fn?9000:3500)}
+const NOTYET='資料庫還沒開放自己取名的類別，這筆沒有存進去。';
 const why=e=>e?.code==='resource-exhausted'?'今天的免費用量已滿，這筆沒有存進去，請明天再試。':e?.code==='permission-denied'?'你目前只有檢視權限，這筆沒有存進去。':'沒有存進去，請檢查網路後再試一次。';
 // 登記人：by 登記、ed 最後修改，都取自登入的帳號，資料庫規則也會核對
 const SIGN=true;
@@ -382,15 +392,16 @@ async function put(w){const t=setTimeout(()=>{$('note').textContent='還沒存�
 
 $('f').addEventListener('submit',async ev=>{ev.preventDefault();if(busy)return;const a=num($('amount').value),c=cat(),bad=t=>{$('err').textContent=t};
   if(!db||!ready)return bad('帳目還沒讀取完成，請稍候再記。');
+  if($('catnew').checked&&(!c||TAKEN.includes(c))){$('catname').focus();return bad(c?`「${c}」這個名稱已經有別的用途，請換一個。`:'請幫新類別取名。')}
   if(!(a>0)&&!(c==='期初餘額'&&a===0))return bad('請填金額，只要整數，不用加負號。');
   const date=touched?$('date').value:today();if(!/^\d{4}-\d\d-\d\d$/.test(date))return bad('請選日期。');
   if(c!=='期初餘額'&&date<start())return bad(`這份帳從 ${start().replace(/-/g,'/')} 開始，日期不能更早。`);
-  const old=E.find(x=>x.id===edit),out=OUT.includes(c),sum=parts.reduce((x,y)=>x+y,0);
+  const old=E.find(x=>x.id===edit),out=isOut(c),sum=parts.reduce((x,y)=>x+y,0);
   const d={date,cat:c,amount:a,memo:$('memo').value.trim(),calc:parts.length>1&&sum===a?parts.join('+'):old&&old.amount===a?old.calc:'',claim:out?$('claim').value:'none',receipt:out&&$('receipt').checked,at:old?.at||new Date().toISOString()};
   const was=edit;busy=true;$('save').disabled=true;$('save').textContent='儲存中…';$('err').textContent='';
   try{const ref=was?ent(was):F.doc(F.collection(db,'entries'));await put(F.setDoc(ref,stamp(d,was?old:null)));blank();
     toast(`${was?'已修改':'已記下'}：${c} ${nt(a)} 元`,was?old&&(()=>F.setDoc(ref,stamp(clean(old),now1(old)))):()=>F.deleteDoc(ref))}
-  catch(e){mode();bad(why(e))}
+  catch(e){mode();bad(e?.code==='permission-denied'&&!IN.includes(c)&&!OUT.includes(c)?NOTYET:why(e))}
   busy=false;$('save').disabled=false;draw()});
 $('del').onclick=async()=>{const e=E.find(x=>x.id===edit);if(!e||busy)return;busy=true;$('del').disabled=true;try{await put(F.deleteDoc(ent(e.id)));blank();toast(`已刪除：${e.cat} ${nt(e.amount)} 元`,()=>F.setDoc(ent(e.id),stamp(clean(e),e)))}catch(x){$('err').textContent=why(x)}busy=false;$('del').disabled=false;draw()};
 $('undo').onclick=async()=>{const fn=undoFn;undoFn=null;$('undo').hidden=true;try{if(fn)await put(fn());toast('已復原')}catch(e){toast(why(e))}};
@@ -398,6 +409,7 @@ $('cancel').onclick=leave;$('dlg').oncancel=e=>{e.preventDefault();leave()};$('d
 let down=false;$('dlg').onpointerdown=e=>{down=e.target===$('dlg')&&outside(e)};$('dlg').onclick=e=>{if(down&&e.target===$('dlg')&&outside(e))leave();down=false};
 const outside=e=>{const r=$('dlg').getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab(b.dataset.tab);const y=document.querySelector('.cols').getBoundingClientRect().top+scrollY;if(innerWidth<861&&scrollY>y)scrollTo(0,y)}};
+$('catnew').onclick=e=>{if(e.detail)$('catname').focus()};$('catname').oninput=kind;
 $('cats').onchange=()=>{if(parts.length)$('amount').value='';parts=[];kind()};
 $('fee').addEventListener('change',fee);$('feeadd').onclick=()=>addParts(Array($('courts').value*$('hours').value).fill(unitFee()));
 $('quick').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=+b.dataset.p;if(p)addParts([p]);else{parts=[];$('amount').value='';calc()}};
@@ -442,8 +454,8 @@ function readRows(sheets){let R,hi=-1;for(const x of sheets){hi=Array.from(x.sli
     if(/^(結餘|合計|總計|小計)/.test(ds)||!ds&&!g('收支')&&!g('金額')&&!g('收入')&&!g('支出'))continue;
     let m=ds.match(/^(\d{2,4})[-\/.](\d{1,2})[-\/.](\d{1,2})(.*)$/),date='';
     if(m)date=(+m[1]<1000?+m[1]+1911:m[1])+'-'+p2(m[2])+'-'+p2(m[3]);else if(/^\d{5}(\.\d+)?$/.test(ds))date=new Date(Date.UTC(1899,11,30)+Math.floor(ds)*864e5).toISOString().slice(0,10);
-    const old=h.includes('收支'),v=old?n(g('收支')):0,c=old?guess(g('事項'),v):g('類別'),a=old?Math.abs(v):n(h.includes('金額')?g('金額'):g(IN.includes(c)?'收入':'支出')),chk=date&&new Date(date+'T00:00Z');
-    if(!date||isNaN(chk)||chk.toISOString().slice(0,10)!==date||!(IN.includes(c)||OUT.includes(c))||!Number.isInteger(a)||a<0||a>1e7)throw Error(`第 ${i+1} 列的日期、類別或金額看不懂，沒有匯入任何資料。`);
+    const old=h.includes('收支'),v=old?n(g('收支')):0,c=old?guess(g('事項'),v):tidy(g('類別')),mine=!IN.includes(c)&&!OUT.includes(c),a=old?Math.abs(v):n(h.includes('金額')?g('金額'):g(IN.includes(c)?'收入':'支出')),chk=date&&new Date(date+'T00:00Z');
+    if(!date||isNaN(chk)||chk.toISOString().slice(0,10)!==date||mine&&(!c||c.length>12||TAKEN.includes(c)||!a||n(g('收入'))>0)||!Number.isInteger(a)||a<0||a>1e7)throw Error(`第 ${i+1} 列的日期、類別或金額看不懂，沒有匯入任何資料。`);
     const note=g('備註'),sum=old&&/^[\d+*]+$/.test(note)?note:g('算式'),memo=(g('事項')||g('說明'))+(note&&note!==sum?`（${note}）`:'')+(m&&m[4].trim()?`（原日期 ${ds}）`:'');
     out.push({date,cat:c,amount:a,memo:memo.slice(0,200),calc:sum.slice(0,500),claim:Object.keys(CL).find(k=>CL[k]===g('報帳'))||'none',receipt:g('收據')==='有',at:date+'T00:00:00.'+String(i).padStart(6,'0')})}
   if(!out.length)throw Error('這個檔案裡沒有帳目。');return out}
@@ -452,6 +464,7 @@ function preview(rows){const have={};for(const e of E)have[key(e)]=(have[key(e)]
   const add=rows.filter(e=>e.cat!=='期初餘額'&&!(have[key(e)]-->0)),o=open[0],swap=o&&(!cur||o.date<cur.date)?o:null;
   plan={add,swap,cur};const after=total(E)+total(add)+(swap?swap.amount-(cur?.amount||0):0),n=add.length+(swap?1:0);
   $('iinfo').textContent=n?`會新增 ${add.length} 筆${rows.length-open.length-add.length?`，略過已經有的 ${rows.length-open.length-add.length} 筆`:''}。${swap?`期初餘額${cur?`從 ${nt(cur.amount)}（${cur.date.replace(/-/g,'/')}）`:''}改為 ${nt(swap.amount)}（${swap.date.replace(/-/g,'/')}）。`:''}餘額會從 ${nt(total(E))} 變成 ${nt(after)} 元。`:'檔案裡的帳目都已經在網頁上，不用匯入。';
+  const fresh=[...new Set(add.map(e=>e.cat))].filter(c=>!IN.includes(c)&&!cats().includes(c));if(fresh.length)$('iinfo').textContent+=`檔案裡有新類別：${fresh.join('、')}，會算成支出。`;
   $('igo').hidden=!n}
 async function each(a,f,label){let i=0,ok=0;await Promise.all([...Array(8)].map(async()=>{while(i<a.length){const x=a[i++];try{await f(x)}catch(e){i=a.length;throw e}$('iinfo').textContent=`${label} ${++ok} / ${a.length}，請不要關閉頁面。`}}))}
 $('ifile').onchange=async ev=>{const f=ev.target.files[0];plan=null;$('igo').hidden=true;$('iinfo').textContent='';if(!f)return;if(!ready)return $('iinfo').textContent='帳目還沒讀取完成，請稍候再選一次。';
@@ -459,7 +472,7 @@ $('ifile').onchange=async ev=>{const f=ev.target.files[0];plan=null;$('igo').hid
 $('igo').onclick=async()=>{if(!plan||busy)return;const{add,swap,cur}=plan;busy=true;$('igo').hidden=true;const ids=[];done={ids,cur,oid:swap?cur?.id||'opening':null};
   const jobs=add.map(e=>({ref:F.doc(F.collection(db,'entries')),e}));if(swap)jobs.push({ref:ent(done.oid),e:swap});
   try{await put(each(jobs,async j=>{await F.setDoc(j.ref,stamp(j.e,j.e===swap?cur:null,'import'));if(j.e!==swap)ids.push(j.ref.id)},'正在匯入'));$('iinfo').textContent=`匯入完成，共 ${add.length} 筆。現在餘額 ${nt(total(E))} 元。`;$('ifile').value=''}
-  catch(e){$('iinfo').textContent='匯入中斷了。重新選擇同一個檔案，會接著匯入剩下的部分。'+(e?.code==='permission-denied'?'（你目前沒有記帳權限）':'')}
+  catch(e){$('iinfo').textContent='匯入中斷了。重新選擇同一個檔案，會接著匯入剩下的部分。'+(e?.code==='permission-denied'?add.some(e=>!IN.includes(e.cat)&&!OUT.includes(e.cat))?'（資料庫還沒開放自己取名的類別）':'（你目前沒有記帳權限）':'')}
   plan=null;busy=false;$('iundo').hidden=!ids.length;draw()};
 $('iundo').onclick=async()=>{if(!done||busy)return;const d=done;busy=true;$('iundo').hidden=true;
   try{await put(each([...d.ids],id=>F.deleteDoc(ent(id)),'正在撤回'));if(d.oid)await put(d.cur?F.setDoc(ent(d.oid),stamp(clean(d.cur),now1(d.cur))):F.deleteDoc(ent(d.oid)));done=null;$('iinfo').textContent=`已撤回。現在餘額 ${nt(total(E))} 元。`}
@@ -469,7 +482,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(!touch
 // 登入前或沒有權限時，帳目完全不讀取；登出時把畫面上的資料清掉
 function gate(t,p,login,other){offs.forEach(f=>f());offs=[];E=[];S={warn:0};loaded=ready=locked=false;undoFn=null;$('toast').hidden=true;
   for(const k of['list','months','cum','flow','claims','note','ge'])$(k).textContent='';for(const k of['bal','k1','k2','k3','k4'])$(k).textContent='—';
-  $('who').hidden=true;$('me').textContent=$('me').title='';$('top').classList.remove('low');$('say').textContent='登入後顯示';$('q').value=$('fc').value=$('ifile').value=$('iinfo').textContent='';plan=null;done=null;$('igo').hidden=$('iundo').hidden=true;draft=null;blank();ending?.();
+  $('who').hidden=true;$('me').textContent=$('me').title='';$('top').classList.remove('low');$('say').textContent='登入後顯示';$('q').value=$('fc').value=$('ifile').value=$('iinfo').textContent='';plan=null;done=null;$('igo').hidden=$('iundo').hidden=true;draft=null;setCat('羽球場地');blank();chips();ending?.();
   document.querySelector('main').hidden=true;$('setbox').open=false;$('gate').hidden=false;$('gt').textContent=t;$('gp').textContent=p;$('login').hidden=!login;$('other').hidden=!other}
 function enter(user,role){
   locked=role!=='edit';$('gate').hidden=true;document.querySelector('main').hidden=false;document.querySelector('main').classList.toggle('view',locked);document.querySelector('#tabs [data-tab=form]').hidden=locked;tab(locked?'list':'form');$('f').hidden=$('setbox').hidden=$('impbox').hidden=locked;
