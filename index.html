@@ -132,7 +132,7 @@ button:not(:disabled):active,.chips label:active input+span{transform:scale(.96)
 #toast{transition:opacity .25s ease-out,transform .5s var(--spring),display .3s allow-discrete}#toast[hidden]{opacity:0;transform:translateY(24px)}@starting-style{#toast:not([hidden]){opacity:0;transform:translateY(40px)}}
 @media(max-width:620px){#dlg{width:100%;max-width:none;max-height:calc(100dvh - 36px);margin:auto 0 0;border-radius:18px 18px 0 0}#dlg[open]{animation:up .5s var(--ease)}#dlg.out{animation:down .28s var(--ease) forwards}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,*::backdrop,*::details-content{transition-duration:.01s!important}#dlg[open]{animation:fade .15s}#dlg.out{animation:gone .15s forwards}button:not(:disabled):is(:hover,:active),.chips label:is(:hover,:active) input+span{transform:none}}
-#themes{margin:10px 0 28px}#themes i{width:18px;height:18px;border-radius:50%;margin-right:8px;background:var(--c);box-shadow:0 0 0 1.5px var(--bg),0 0 0 2.5px var(--dim)}.spec{width:44px;height:20px;border-radius:5px;background:linear-gradient(90deg,#ff3b30,#ff9500,#ffd60a,#34c759,#32ade6,#5e5ce6,#ff2d92)}#tc.on+span{background:var(--fill);color:var(--fillink);border-color:var(--go)}#tc.on+span .spec{box-shadow:0 0 0 1.5px var(--bg)}#themes+#csv{margin-top:0}
+#themes{margin:10px 0 28px}#themes i{width:18px;height:18px;border-radius:50%;margin-right:8px;background:var(--c);box-shadow:0 0 0 1.5px var(--bg),0 0 0 2.5px var(--dim)}.spec{width:44px;height:20px;border-radius:5px;background:linear-gradient(90deg,#ff3b30,#ff9500,#ffd60a,#34c759,#32ade6,#5e5ce6,#ff2d92)}#tc.on+span{background:var(--fill);color:var(--fillink);border-color:var(--go)}#tc.on+span .spec{box-shadow:0 0 0 1.5px var(--bg)}#themes .own i{margin:0}#themes+#csv{margin-top:0}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 </style>
 <script>
@@ -244,11 +244,16 @@ const num=s=>{const t=String(s).replace(/[,\s元$]/g,'').replace(/[０-９]/g,c=
 let A,F,auth,db=null,offs=[],E=[],S={warn:0},loaded=false,ready=false,locked=false,busy=false,edit=null,parts=[],touched=false,shown=innerWidth<861?20:60,year='',undoFn=null,tid=0,plan=null,done=null;
 
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
-const swatch=()=>{const{theme,pick}=document.documentElement.dataset,own=theme==='custom';for(const r of document.querySelectorAll('[name=theme]'))r.checked=r.value===theme;$('tc').classList.toggle('on',own);if(own)$('tc').value=pick};swatch();
-const keep=t=>{try{localStorage.setItem('theme',t)}catch{}},wear=t=>{want=t;paint(t);swatch()};let hue=0,want;
-for(const r of document.querySelectorAll('[name=theme]'))r.onchange=()=>{want=r.value;keep(want);if(document.startViewTransition&&!calm.matches&&!document.hidden)document.startViewTransition(()=>wear(want)).ready.catch(()=>{});else wear(want)};
-$('tc').oninput=()=>{cancelAnimationFrame(hue);hue=requestAnimationFrame(()=>wear($('tc').value))};$('tc').onchange=()=>{cancelAnimationFrame(hue);keep($('tc').value);wear($('tc').value)};
-addEventListener('storage',e=>{if(e.key==='theme'){wear(e.newValue)}});
+const swatch=()=>{const{theme,pick}=document.documentElement.dataset,own=theme==='custom';let hit=false;for(const r of document.querySelectorAll('[name=theme]'))hit=(r.checked=r.value===(own?pick:theme))||hit;$('tc').classList.toggle('on',own&&!hit);if(own)$('tc').value=pick};
+const keep=t=>{try{localStorage.setItem('theme',t)}catch{}},wear=t=>{want=t;paint(t);swatch()};let hue=0,want,fresh='',mine=[];
+const choose=r=>{r.onchange=()=>{want=r.value;keep(want);if(document.startViewTransition&&!calm.matches&&!document.hidden)document.startViewTransition(()=>wear(want)).ready.catch(()=>{});else wear(want)}};document.querySelectorAll('[name=theme]').forEach(choose);
+// 自己挑過的顏色：最近 6 個，只存在這台裝置。同一次打開色譜只算一個，免得拖動時存進一堆
+function recall(){try{mine=[...new Set(JSON.parse(localStorage.getItem('themes')||'[]').filter(h=>HEX.test(h)).map(h=>h.toLowerCase()))].slice(0,6)}catch{mine=[]}}
+function dots(){document.querySelectorAll('#themes .own').forEach(x=>x.remove());$('tc').closest('.chips').insertAdjacentHTML('beforeend',mine.map(h=>`<label class="own"><input type="radio" name="theme" value="${h}" aria-label="用過的顏色 ${h}" title="用過的顏色"><span><i style="--c:${h}"></i></span></label>`).join(''));document.querySelectorAll('#themes .own input').forEach(choose);swatch()}
+function note1(h){recall();if(!mine.includes(h)){mine=[h,...mine.filter(x=>x!==fresh)].slice(0,6);fresh=h;try{localStorage.setItem('themes',JSON.stringify(mine))}catch{}}dots()}
+recall();{const d=document.documentElement.dataset;if(d.theme==='custom'){note1(d.pick);fresh=''}else dots()}
+$('tc').onclick=()=>{fresh=''};$('tc').oninput=()=>{cancelAnimationFrame(hue);hue=requestAnimationFrame(()=>wear($('tc').value))};$('tc').onchange=()=>{const h=$('tc').value;cancelAnimationFrame(hue);keep(h);wear(h);note1(h)};
+addEventListener('storage',e=>{if(e.key==='theme')wear(e.newValue);if(e.key==='themes'){recall();dots()}});
 const ink=()=>{const b=document.querySelector('#tabs [aria-current=true]');if(b?.offsetWidth)document.querySelector('#tabs i').style.transform=`translateX(${b.offsetLeft}px) scaleX(${b.offsetWidth/100})`};
 const tab=t=>{const m=document.querySelector('main'),same=m.dataset.tab===t;m.dataset.tab=t;for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-current',b.dataset.tab===t||(t==='form'&&b.dataset.tab==='list'&&innerWidth>860));ink();if(t==='stat'){cum(!same);flow()}
   if(!same)document.querySelector(t==='form'&&innerWidth>860?'.p-list':'.p-'+t)?.animate(calm.matches?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:calm.matches?120:380,easing:'cubic-bezier(.32,.72,0,1)'})};
