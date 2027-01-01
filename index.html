@@ -29,7 +29,7 @@ button:disabled{opacity:.55;cursor:default}
 header{background:var(--court);color:#fff;padding-block:16px}
 .court{display:grid;grid-template-columns:1.05fr 1fr;border:3px solid #fff}
 .near{padding:14px 22px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;border-inline-end:4px dashed #fff}
-.near h1{font-size:20px;line-height:1.2;font-weight:700}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px;margin-bottom:12px}.bar h1{font-size:20px;line-height:1.2;font-weight:700;flex:none}
 .near .n{font-size:clamp(52px,6vw,80px);line-height:.95;font-weight:700;letter-spacing:-.02em}
 .near small{display:block;font-size:16px}
 .near p{min-height:1.55em;color:#e6f5c8}
@@ -61,7 +61,7 @@ header{background:var(--court);color:#fff;padding-block:16px}
 form{display:grid;gap:16px}
 label,legend{font-weight:500;font-size:15px}label>input,label>select{margin-top:5px;font-weight:400}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.chips label{position:relative;display:flex}
+.chips label{position:relative;display:flex;cursor:pointer}
 .chips input{position:absolute;opacity:0;width:100%;height:100%;min-height:0;margin:0;cursor:pointer}
 .chips span{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--dim);border-radius:6px}
 .chips input:checked+span{background:var(--go);color:var(--goink);border-color:var(--go)}
@@ -90,8 +90,12 @@ label,legend{font-weight:500;font-size:15px}label>input,label>select{margin-top:
 .y.now{font-weight:700}
 .b{height:16px;background:linear-gradient(var(--bar),var(--bar)) no-repeat 0/var(--w) 100%}
 .trouble{color:var(--bad);font-weight:700}.fine{color:var(--dim)}
+#cum svg{display:block;width:100%;touch-action:pan-y;cursor:crosshair}#cum text{fill:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}#cum .grid{stroke:var(--line)}#cum .base{stroke:var(--dim)}
+#cum .left{fill:none;stroke:var(--bar);stroke-width:2.5;stroke-linejoin:round}#cum .gap{fill:var(--bar);opacity:.14}#cum .debt{fill:var(--bad);opacity:.28}#cum .at{stroke:var(--ink);stroke-dasharray:3 3}#cum circle{fill:var(--bar);stroke:var(--bg);stroke-width:2}
+.key{margin-bottom:12px}.key b{display:block;font-size:26px;line-height:1.3;font-variant-numeric:tabular-nums}.key b.minus{color:var(--bad)}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}#cum .draw .lines{animation:wipe .9s var(--ease)}@media(prefers-reduced-motion:reduce){#cum .draw .lines{animation:none}}
 #flow svg{display:block;width:100%;overflow:visible}#flow text{fill:var(--ink);font-size:14px}#flow .v{fill:var(--dim);font-weight:600;font-variant-numeric:tabular-nums}
-#flow g{outline:0;cursor:default}#flow .hit{fill:transparent}#flow .band{opacity:.3}#flow .go{fill:var(--bar)}#flow .keep{fill:var(--dim)}#flow g:hover .band,#flow g:focus .band{opacity:.6}#flow g:focus-visible .hit{stroke:#ff6f59;stroke-width:2}
+#flow g{outline:0}#flow .hit{fill:transparent}#flow .band{opacity:.3}#flow .go{fill:var(--bar)}#flow .keep{fill:var(--dim)}#flow g:hover .band,#flow g:focus .band{opacity:.6}#flow g:focus-visible .hit{stroke:#ff6f59;stroke-width:2}
 #flow .cap{font-weight:700}#flow .say{margin:0 0 16px}
 #flowinfo{min-height:1.55em;margin-top:8px;font-size:15px}
 .claim{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -105,7 +109,7 @@ html{scrollbar-gutter:stable}html:has(dialog[open]){overflow:hidden}
 #toast{position:fixed;inset:auto 16px 16px;margin:auto;max-width:420px;background:#10211d;color:#fff;border:1px solid #58b79f;border-radius:8px;padding:8px 8px 8px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;z-index:5}
 #toast button{border-color:#fff}
 #gate{max-width:520px;padding-block:36px 70px;display:grid;gap:16px}#gate .main{flex:none;width:100%}
-#who{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-top:24px;padding-top:16px}#who span{overflow-wrap:anywhere}
+#who{display:flex;align-items:center;gap:12px;min-width:0}#who[hidden]{display:none}#who p{min-width:0;text-align:end;line-height:1.3}#who span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}#who small{display:block;font-size:13px;color:#e6f5c8}#who button{flex:none;background:transparent;color:#fff;border-color:#ffffff99}
 @media(max-width:620px){header{padding-block:14px}.court{grid-template-columns:minmax(0,1fr)}.near{border-inline-end:0;border-block-end:4px dashed #fff;padding:10px 14px;gap:2px}.near .n{font-size:50px}.far{margin:10px 0 0;border-inline-start:0;border-block-start:3px solid #fff}.far div{padding:6px 14px}.far dt{font-size:14px}.far dd{font-size:20px}.y{grid-template-columns:34px minmax(24px,1fr) 50px 54px 66px;gap:7px;font-size:14px}}
 /* 動畫：彈簧曲線，只動透明度和位移，讓手機也順 */
 :root{--ease:cubic-bezier(.32,.72,0,1);--spring:cubic-bezier(.32,.72,0,1)}
@@ -113,18 +117,25 @@ html{scrollbar-gutter:stable}html:has(dialog[open]){overflow:hidden}
 @keyframes fade{from{opacity:0}}@keyframes gone{to{opacity:0}}@keyframes pop{from{transform:translateY(18px) scale(.95)}}@keyframes drop{to{transform:translateY(10px) scale(.97)}}@keyframes up{from{transform:translateY(100%)}}@keyframes down{to{transform:translateY(100%)}}
 #dlg{scrollbar-width:thin;will-change:transform,opacity}#dlg[open]{animation:pop .55s var(--spring),fade .22s ease-out}#dlg[open]::backdrop{animation:fade .35s ease-out}
 #dlg.out{animation:drop .24s var(--ease) forwards,gone .2s ease-out forwards}#dlg.out::backdrop{animation:gone .24s ease-out forwards}
-button,.chips span{transition:transform .3s var(--spring),background-color .2s,color .2s,border-color .2s}button:active,.chips label:active span{transform:scale(.96)}.item:active{transform:scale(.99)}
+button,.chips span{transition:transform .3s var(--spring),background-color .2s,color .2s,border-color .2s,box-shadow .2s}
 #tabs i{position:absolute;left:0;bottom:-1px;width:100px;height:3px;background:var(--go);transform-origin:0 0;transition:transform .45s var(--spring)}
 #flow .band{transition:opacity .25s}
 details::details-content{height:0;opacity:0;overflow:clip;overflow-clip-margin:5px;transition:height .42s var(--ease),opacity .28s ease-out,content-visibility .42s allow-discrete}details[open]::details-content{height:auto;opacity:1}:root{interpolate-size:allow-keywords}
+select,.check,.check input,input[type=file],input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer}#flow g{cursor:pointer}
+/* 滑鼠移上去的提示；觸控裝置不套用，免得按完顏色卡住 */
+@media(hover:hover){button:not(:disabled):hover,.chips label:hover input+span{background:color-mix(in srgb,var(--go) 13%,var(--bg));border-color:var(--go);transform:translateY(-1px)}
+.main:not(:disabled):hover,.chips label:hover input:checked+span{background:color-mix(in srgb,var(--go) 84%,var(--goink));color:var(--goink)}.del:not(:disabled):hover{background:color-mix(in srgb,var(--bad) 13%,var(--bg));border-color:var(--bad)}
+#tabs button:hover{background:none;color:var(--go);box-shadow:inset 0 -3px var(--line);transform:none}.item:not(:disabled):hover{background:var(--soft);border-color:var(--line);transform:none}
+#who button:hover,#toast button:hover{background:#ffffff2e;border-color:#fff}summary{transition:color .2s}summary:hover{color:var(--go);text-decoration:underline;text-underline-offset:4px}input:hover,select:hover{border-color:var(--go)}.check:hover{color:var(--go)}}
+button:not(:disabled):active,.chips label:active input+span{transform:scale(.96)}.item:not(:disabled):active{transform:scale(.99)}#tabs button:active{transform:none}
 #toast{transition:opacity .25s ease-out,transform .5s var(--spring),display .3s allow-discrete}#toast[hidden]{opacity:0;transform:translateY(24px)}@starting-style{#toast:not([hidden]){opacity:0;transform:translateY(40px)}}
 @media(max-width:620px){#dlg{width:100%;max-width:none;max-height:calc(100dvh - 36px);margin:auto 0 0;border-radius:18px 18px 0 0}#dlg[open]{animation:up .5s var(--ease)}#dlg.out{animation:down .28s var(--ease) forwards}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after,*::backdrop,*::details-content{transition-duration:.01s!important}#dlg[open]{animation:fade .15s}#dlg.out{animation:gone .15s forwards}button:active,.item:active,.chips label:active span{transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,*::backdrop,*::details-content{transition-duration:.01s!important}#dlg[open]{animation:fade .15s}#dlg.out{animation:gone .15s forwards}button:not(:disabled):is(:hover,:active),.chips label:is(:hover,:active) input+span{transform:none}}
 </style>
 </head>
 <body>
-<header id="top"><div class="wrap"><div class="court">
-  <div class="near"><h1>體育課收支</h1><div><small>目前餘額（元）</small><span class="n" id="bal">—</span></div><p id="say">登入後顯示</p></div>
+<header id="top"><div class="wrap"><div class="bar"><h1>體育課收支</h1><div id="who" hidden><p><span id="me"></span><small id="role"></small></p><button id="logout">登出</button></div></div><div class="court">
+  <div class="near"><div><small>目前餘額（元）</small><span class="n" id="bal">—</span></div><p id="say">登入後顯示</p></div>
   <dl class="far"><div><dt>本月支出</dt><dd class="n" id="k1">—</dd></div><div><dt>平均每月支出</dt><dd class="n" id="k2">—</dd></div><div><dt>照平均可撐</dt><dd class="n" id="k3">—</dd></div><div><dt id="l4">最近一次經費</dt><dd class="n" id="k4">—</dd></div></dl>
 </div></div></header>
 <div class="wrap"><p id="note" role="status"></p></div>
@@ -174,14 +185,14 @@ details::details-content{height:0;opacity:0;overflow:clip;overflow-clip-margin:5
     <div class="scroll"><div id="list"><p class="empty">正在讀取帳目…</p></div><button id="more" hidden style="margin-top:14px">顯示更早的帳目</button></div>
   </section>
   <section class="pn p-stat">
-  <div><div class="head"><h2>金流圖</h2><select id="yr" aria-label="年份"></select></div><div id="flow"></div><p id="flowinfo" class="fine" role="status"></p></div>
+  <div><div class="head"><h2>剩下的錢</h2><select id="yr" aria-label="年份"></select></div><div id="cum"></div></div>
+  <div><div class="head"><h2>金流圖</h2></div><div id="flow"></div><p id="flowinfo" class="fine" role="status"></p></div>
   <div><h2 style="margin-bottom:12px">每月支出與收到的經費</h2><div id="months"></div></div>
   </section>
   <section class="pn p-set"><h2>設定</h2>
   <details id="setbox"><summary>餘額提醒</summary><form id="set" autocomplete="off" novalidate><div class="pair" id="obox" hidden><label>從哪一天開始記<input id="sfrom" type="date"></label><label>當時手上有多少錢<input id="sopen" inputmode="numeric"></label></div><label>餘額低於多少時提醒<input id="swarn" inputmode="numeric"></label><p id="serr" role="alert" class="trouble"></p><div class="row"><button class="main" id="ssave">儲存設定</button></div></form></details>
   <details id="impbox"><summary>匯入帳目</summary><div style="max-width:560px;display:grid;gap:14px;margin-block:10px 24px"><label>選擇 Excel（.xlsx）或 CSV 檔，會先預覽，按確認才存入<input id="ifile" type="file" accept=".xlsx,.csv,text/csv" style="padding-top:8px"></label><p id="iinfo" role="status"></p><div class="row"><button type="button" class="main" id="igo" hidden>確認匯入</button><button type="button" class="del" id="iundo" hidden>撤回這次匯入</button></div></div></details>
   <button id="csv">下載帳目（CSV，可用 Excel 開啟）</button>
-  <div id="who"><span id="me"></span><button id="logout">登出</button></div>
   </section>
   </div>
   <aside class="pn p-help"><h2>使用說明</h2>
@@ -190,6 +201,7 @@ details::details-content{height:0;opacity:0;overflow:clip;overflow-clip-margin:5
     <details><summary>修改或刪除</summary><p>在「帳目」點那一筆，會跳出修改視窗。按「儲存」才會存，按「刪除」會刪掉這筆。按右上角 ✕ 或點視窗旁邊會關閉，不會儲存。</p></details>
     <details><summary>報帳</summary><ol><li>記帳時把「報帳」選成「待送出」。</li><li>送出後，在「帳目」上方按「已送出」。</li><li>錢收到後按「款項已入帳」，會自動記一筆收入。</li></ol></details>
     <details><summary>收到經費</summary><p>類別選「收到經費」，填實際收到的金額和日期。</p></details>
+    <details><summary>看圖表</summary><p>在「統計」選年份。「剩下的錢」看手上的錢怎麼變化，手指或滑鼠在圖上移動，可以看每一天剩多少。「金流圖」看錢從哪裡來、花到哪裡。</p></details>
     <details><summary>匯入 Excel 和備份</summary><p>在「設定」打開「匯入帳目」，選 Excel 或 CSV 檔，看過預覽再確認。建議每個月按一次「下載帳目」留備份。</p></details>
     <details id="bywho" hidden><summary>看是誰記的</summary><p>每筆帳會顯示登記、匯入和最後修改的人，由登入的帳號自動記下。登記的人不一定是付錢的人，代墊的人請寫在說明。</p></details>
   </aside>
@@ -212,7 +224,7 @@ let A,F,auth,db=null,offs=[],E=[],S={warn:0},loaded=false,ready=false,locked=fal
 
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const ink=()=>{const b=document.querySelector('#tabs [aria-current=true]');if(b?.offsetWidth)document.querySelector('#tabs i').style.transform=`translateX(${b.offsetLeft}px) scaleX(${b.offsetWidth/100})`};
-const tab=t=>{const m=document.querySelector('main'),same=m.dataset.tab===t;m.dataset.tab=t;for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-current',b.dataset.tab===t||(t==='form'&&b.dataset.tab==='list'&&innerWidth>860));ink();if(t==='stat')flow();
+const tab=t=>{const m=document.querySelector('main'),same=m.dataset.tab===t;m.dataset.tab=t;for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-current',b.dataset.tab===t||(t==='form'&&b.dataset.tab==='list'&&innerWidth>860));ink();if(t==='stat'){cum(!same);flow()}
   if(!same)document.querySelector(t==='form'&&innerWidth>860?'.p-list':'.p-'+t)?.animate(calm.matches?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:calm.matches?120:380,easing:'cubic-bezier(.32,.72,0,1)'})};
 const cat=()=>document.querySelector('[name=cat]:checked').value;
 const setCat=v=>{for(const r of document.getElementsByName('cat'))r.checked=r.value===v;kind()};
@@ -282,13 +294,38 @@ function flow(){const W=$('flow').clientWidth;if(!W||!loaded)return;const[src,us
   const val=(a,t)=>a.find(x=>x[0]===t)?.[1]||0,debt=val(src,'先墊的錢'),old=val(use,'補前一年透支'),out=use.reduce((a,x)=>a+(OUT.includes(x[0])?x[1]:0),0),left=val(use,'目前餘額')+val(use,'年底餘額'),
     say=`${esc(year)} 年一共有 ${nt(tot-debt)} 元可以用，${old?`先補前一年透支 ${nt(old)} 元，`:''}花了 ${nt(out)} 元，${debt?`不夠 ${nt(debt)} 元，要有人先墊`:`${year===today().slice(0,4)?'目前':'年底'}還剩 ${nt(left)} 元`}。線越粗，錢越多。`;
   $('flow').innerHTML=`<p class="say">${say}</p><svg viewBox="0 0 ${W} ${top+H+4}" height="${top+H+4}" role="group" aria-label="${esc(year)} 年金流圖"><text class="cap" x="0" y="15">錢從哪裡來</text><text class="cap" x="${W}" y="15" text-anchor="end">花到哪裡</text>${side(src,1)}${side(use,0)}<rect class="go" x="${xm}" y="${py}" width="8" height="230" rx="3"/><text x="${xm+8}" y="${py-10}" text-anchor="end">可用 ${nt(tot)}</text></svg>`}
+// 剩下的錢：把每一筆收入和支出累加起來，看每一天手上剩多少
+function cumData(y){const now=today(),own=E.filter(e=>e.date.startsWith(y)),prev=E.reduce((a,e)=>a+(e.date.slice(0,4)<y?sign(e):0),0);
+  const last=own.at(-1)?.date||'',end=y===now.slice(0,4)?(last>now?last:now):y+'-12-31',t0=Date.UTC(y,0,1),day=d=>Math.round((Date.UTC(y,d.slice(5,7)-1,+d.slice(8))-t0)/864e5),pts=[{d:0,v:prev}];
+  for(const e of own){const d=day(e.date);let p=pts.at(-1);if(p.d!==d)pts.push(p={d,v:p.v});p.v+=sign(e)}
+  const M=+end.slice(5,7);return{pts,some:own.length||prev,end:day(end),M,N:Math.round((Date.UTC(y,M,1)-t0)/864e5),now:end===now,date:d=>{const t=new Date(t0+d*864e5);return t.getUTCMonth()+1+'/'+t.getUTCDate()}}}
+let cumAt=null;
+function cum(draw){const W=$('cum').clientWidth;if(!W||!loaded)return;const D=cumData(year),{pts,N,M,end}=D;cumAt=null;
+  if(!D.some)return $('cum').innerHTML=`<p class="empty">${esc(year)} 年還沒有帳目。</p>`;
+  const H=250,top=10,bot=26,L=54,R=8,hi0=Math.max(1,...pts.map(p=>p.v)),lo0=Math.min(0,...pts.map(p=>p.v)),raw=(hi0-lo0)/4,mag=10**Math.floor(Math.log10(raw)),step=Math.max(1,mag*[1,2,5,10].find(k=>k*mag>=raw)),hi=Math.ceil(hi0/step)*step,lo=Math.floor(lo0/step)*step;
+  const x=d=>+(L+(W-L-R)*d/N).toFixed(1),y=v=>+(top+(H-top-bot)*(hi-v)/(hi-lo)).toFixed(1),line=`M${x(0)} ${y(pts[0].v)}`+pts.slice(1).map(p=>`H${x(p.d)}V${y(p.v)}`).join('')+`H${x(end+1)}`;
+  const area=ok=>pts.map((p,i)=>p.v&&(p.v>0)===ok?`M${x(p.d)} ${y(p.v)}H${x(pts[i+1]?.d??end+1)}V${y(0)}H${x(p.d)}Z`:'').join('');
+  let grid='',ticks='';for(let v=lo;v<=hi+step/2;v+=step)grid+=`<line class="${v?'grid':'base'}" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${nt(v)}</text>`;
+  const tick=(d,t)=>ticks+=`<text x="${x(d)}" y="${H-6}" text-anchor="middle">${t}</text>`;
+  if(M===1)for(const d of[1,10,20,31])tick(d-.5,'1/'+d);else{const every=Math.ceil(38/((W-L-R)/M)),t0=Date.UTC(year,0,1);for(let m=0;m<M;m+=every)tick((Date.UTC(year,m,15)-t0)/864e5,m+1+'月')}
+  $('cum').innerHTML=`<div class="key"><p class="fine"></p><b></b></div><svg viewBox="0 0 ${W} ${H}" height="${H}" class="${draw?'draw':''}" tabindex="0" role="slider" aria-label="${esc(year)} 年剩下的錢，用左右鍵看每一天" aria-valuemin="0" aria-valuemax="${end}">${grid}${ticks}<g class="lines"><path class="gap" shape-rendering="crispEdges" d="${area(true)}"/><path class="debt" shape-rendering="crispEdges" d="${area(false)}"/><path class="left" d="${line}"/></g><g class="cur" hidden><line class="at" y1="${top}" y2="${H-bot}"/><circle r="5"/></g></svg>`;
+  const svg=$('cum').querySelector('svg'),b=$('cum').querySelector('b'),cur=svg.querySelector('.cur'),dot=cur.querySelector('circle'),ln=cur.querySelector('line');
+  cumAt=d=>{const on=d!=null,k=on?Math.min(end,Math.max(0,d)):end,p=pts.findLast(q=>q.d<=k)||pts[0],X=x(k+.5);svg.dataset.d=k;
+    $('cum').querySelector('.key p').textContent=on?`${year}/${D.date(k)} 剩下`:D.now?'今天剩下（在圖上移動可以看每一天）':`${year}/${D.date(end)} 剩下（在圖上移動可以看每一天）`;
+    b.textContent=nt(p.v)+' 元';b.classList.toggle('minus',p.v<0);
+    cur.toggleAttribute('hidden',!on);cur.style.display=on?'':'none';ln.setAttribute('x1',X);ln.setAttribute('x2',X);dot.setAttribute('cx',X);dot.setAttribute('cy',y(p.v));
+    svg.setAttribute('aria-valuenow',k);svg.setAttribute('aria-valuetext',`${D.date(k)}，${p.v<0?'不夠':'剩下'} ${nt(Math.abs(p.v))} 元`)};
+  const at=e=>{const r=svg.getBoundingClientRect();cumAt(Math.floor(((e.clientX-r.left)/r.width*W-L)/(W-L-R)*N))};
+  svg.onpointermove=svg.onpointerdown=at;svg.onpointerleave=e=>{if(e.pointerType==='mouse')cumAt(null)};svg.onblur=()=>cumAt?.(null);
+  svg.onkeydown=e=>{const k=+svg.dataset.d,to={ArrowRight:pts.find(p=>p.d>k)?.d??end,ArrowLeft:pts.findLast(p=>p.d<k)?.d??0,Home:0,End:end}[e.key];if(to==null)return;e.preventDefault();cumAt(to)};
+  cumAt(null)}
 function charts(){
   const now=today().slice(0,7),ys=[...new Set([...E.map(e=>e.date.slice(0,4)),now.slice(0,4)])].sort().reverse();
   if(!ys.includes(year))year=now.slice(0,4);$('yr').innerHTML=ys.map(y=>`<option${y===year?' selected':''}>${esc(y)}</option>`).join('');
   const ms=[...Array(12)].map((_,i)=>year+'-'+p2(i+1)),v=ms.map(spend),top=Math.max(1,...v);
   $('months').innerHTML='<div class="y h"><span>月份</span><span>支出</span><span></span><span>餘額</span><span>經費</span></div>'+ms.map((m,i)=>{const fut=m>now,b=E.reduce((a,e)=>a+(e.date.slice(0,7)<=m?sign(e):0),0),s=got(m);
     return`<div class="y${m===now?' now':''}"><span>${i+1}月</span><span class="b" style="--w:${v[i]/top*100}%"></span><span class="n">${fut&&!v[i]?'':nt(v[i])}</span><span class="n">${fut?'':nt(b)}</span><span class="n plus">${s?'+'+nt(s):''}</span></div>`}).join('');
-  flow();
+  cum();flow();
   const w=E.filter(e=>e.claim==='todo'||e.claim==='wait');
   $('claims').innerHTML=w.map(e=>`<div class="claim"><span>${esc(e.memo||e.cat)}<br><small class="fine">${esc(e.date.replace(/-/g,'/'))}・${CL[e.claim]}</small></span><span class="n">${nt(e.amount)}</span>${locked?'':`<button type="button" data-claim="${esc(e.id)}">${e.claim==='todo'?'已送出':'款項已入帳'}</button>`}</div>`).join('');$('duebox').hidden=!w.length}
 function settings(){const first=S.got&&!S.has;$('obox').hidden=!first||!!E.length;if(first&&!locked&&!$('setbox').open){$('setbox').open=true;tab('set')}if($('set').contains(document.activeElement))return;$('sfrom').value=today().slice(0,4)+'-01-01';$('swarn').value=S.warn||''}
@@ -330,8 +367,8 @@ $('fee').addEventListener('change',fee);$('feeadd').onclick=()=>addParts(Array($
 $('quick').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=+b.dataset.p;if(p)addParts([p]);else{parts=[];$('amount').value='';calc()}};
 $('amount').oninput=()=>{parts=[];calc()};$('date').oninput=()=>{touched=true;peak()};
 $('list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)open(b.dataset.id)};
-for(const t of['pointerover','focusin','click'])$('flow').addEventListener(t,e=>{const g=e.target.closest('[data-info]');if(g)$('flowinfo').textContent=g.dataset.info});let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{flow();ink()},150)});
-$('q').oninput=$('fc').onchange=()=>{shown=innerWidth<861?20:60;list()};$('more').onclick=()=>{shown+=innerWidth<861?40:100;list()};$('yr').onchange=e=>{year=e.target.value;charts()};
+for(const t of['pointerover','focusin','click'])$('flow').addEventListener(t,e=>{const g=e.target.closest('[data-info]');if(g)$('flowinfo').textContent=g.dataset.info});let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{cum();flow();ink()},150)});
+$('q').oninput=$('fc').onchange=()=>{shown=innerWidth<861?20:60;list()};$('more').onclick=()=>{shown+=innerWidth<861?40:100;list()};$('yr').onchange=e=>{year=e.target.value;charts();cum(true)};
 $('claims').onclick=async ev=>{const b=ev.target.closest('[data-claim]'),e=b&&E.find(x=>x.id===b.dataset.claim);if(!e||busy)return;busy=true;b.disabled=true;
   try{const ref=ent(e.id),back=ent('r-'+e.id),both=f=>{const b=F.writeBatch(db);f(b);return b.commit()};
     if(e.claim==='todo'){await put(F.updateDoc(ref,{claim:'wait',...mark(e)}));toast('已標為等待入帳',()=>F.updateDoc(ref,{claim:'todo',...mark(now1(e))}))}
@@ -395,12 +432,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(!touch
 
 // 登入前或沒有權限時，帳目完全不讀取；登出時把畫面上的資料清掉
 function gate(t,p,login,other){offs.forEach(f=>f());offs=[];E=[];S={warn:0};loaded=ready=locked=false;undoFn=null;$('toast').hidden=true;
-  for(const k of['list','months','flow','claims','note','ge'])$(k).textContent='';for(const k of['bal','k1','k2','k3','k4'])$(k).textContent='—';
-  $('top').classList.remove('low');$('say').textContent='登入後顯示';$('q').value=$('fc').value=$('ifile').value=$('iinfo').textContent='';plan=null;done=null;$('igo').hidden=$('iundo').hidden=true;draft=null;blank();ending?.();
+  for(const k of['list','months','cum','flow','claims','note','ge'])$(k).textContent='';for(const k of['bal','k1','k2','k3','k4'])$(k).textContent='—';
+  $('who').hidden=true;$('me').textContent=$('me').title='';$('top').classList.remove('low');$('say').textContent='登入後顯示';$('q').value=$('fc').value=$('ifile').value=$('iinfo').textContent='';plan=null;done=null;$('igo').hidden=$('iundo').hidden=true;draft=null;blank();ending?.();
   document.querySelector('main').hidden=true;$('setbox').open=false;$('gate').hidden=false;$('gt').textContent=t;$('gp').textContent=p;$('login').hidden=!login;$('other').hidden=!other}
 function enter(user,role){
   locked=role!=='edit';$('gate').hidden=true;document.querySelector('main').hidden=false;document.querySelector('main').classList.toggle('view',locked);document.querySelector('#tabs [data-tab=form]').hidden=locked;tab(locked?'list':'form');$('f').hidden=$('setbox').hidden=$('impbox').hidden=locked;
-  $('me').textContent=user.email+(locked?'（只能檢視）':'（可以記帳）');$('say').textContent=$('list').textContent='正在讀取帳目…';
+  $('me').textContent=$('me').title=user.email;$('role').textContent=locked?'只能檢視':'可以記帳';$('who').hidden=false;$('say').textContent=$('list').textContent='正在讀取帳目…';
   const timer=setTimeout(()=>{$('note').textContent='連線比較慢，帳目可能還不是最新的。會繼續嘗試。'},10000);
   const dead=e=>{clearTimeout(timer);if(e.code==='permission-denied')gate('這個帳號的權限已經變更','請和管理帳目的人確認。',false,true);else{ready=false;$('note').textContent='和資料的連線中斷了，請重新整理頁面。'}};
   const opt={includeMetadataChanges:true};
