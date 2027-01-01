@@ -364,7 +364,7 @@ function charts(){
   cum();flow();
   const w=E.filter(e=>e.claim==='todo'||e.claim==='wait');
   $('claims').innerHTML=w.map(e=>`<div class="claim"><span>${esc(e.memo||e.cat)}<br><small class="fine">${esc(e.date.replace(/-/g,'/'))}・${CL[e.claim]}</small></span><span class="n">${nt(e.amount)}</span>${locked?'':`<button type="button" data-claim="${esc(e.id)}">${e.claim==='todo'?'已送出':'款項已入帳'}</button>`}</div>`).join('');$('duebox').hidden=!w.length}
-function settings(){const first=S.got&&!S.has;$('obox').hidden=!first||!!E.length;if(first&&!locked&&!$('setbox').open){$('setbox').open=true;tab('set')}if($('set').contains(document.activeElement))return;$('sfrom').value=today().slice(0,4)+'-01-01';$('swarn').value=S.warn||''}
+function settings(){const first=S.got&&!S.has;$('obox').hidden=!first||!!E.length;if($('set').contains(document.activeElement))return;$('sfrom').value=today().slice(0,4)+'-01-01';$('swarn').value=S.warn||''}
 function draw(){if(!loaded)return;head();list();charts();kind();settings()}
 function toast(t,fn){clearTimeout(tid);$('tt').textContent=t;undoFn=fn||null;$('undo').hidden=!fn;$('toast').hidden=false;tid=setTimeout(()=>$('toast').hidden=true,fn?9000:3500)}
 const why=e=>e?.code==='resource-exhausted'?'今天的免費用量已滿，這筆沒有存進去，請明天再試。':e?.code==='permission-denied'?'你目前只有檢視權限，這筆沒有存進去。':'沒有存進去，請檢查網路後再試一次。';
