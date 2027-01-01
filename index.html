@@ -90,7 +90,9 @@ label,legend{font-weight:500;font-size:15px}label>input,label>select{margin-top:
 .y.now{font-weight:700}
 .b{height:16px;background:linear-gradient(var(--bar),var(--bar)) no-repeat 0/var(--w) 100%}
 .trouble{color:var(--bad);font-weight:700}.fine{color:var(--dim)}
-.c{display:grid;grid-template-columns:92px minmax(40px,1fr) 70px;gap:10px;align-items:center;padding:8px 0}.c .n{text-align:end}
+#flow svg{display:block;width:100%;overflow:visible}#flow text{fill:var(--ink);font-size:14px}#flow .v{fill:var(--dim);font-weight:600;font-variant-numeric:tabular-nums}
+#flow g{outline:0;cursor:default}#flow .hit{fill:transparent}#flow .band{opacity:.3}#flow .go{fill:var(--bar)}#flow .keep{fill:var(--dim)}#flow g:hover .band,#flow g:focus .band{opacity:.6}#flow g:focus-visible .hit{stroke:#ff6f59;stroke-width:2}
+#flowinfo{min-height:1.55em;margin-top:8px;font-size:15px}
 .claim{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
 
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}summary::before{content:"＋";margin-inline-end:8px}details[open] summary::before{content:"－"}
@@ -153,8 +155,8 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
     <div class="scroll"><div id="list"><p class="empty">正在讀取帳目…</p></div><button id="more" hidden style="margin-top:14px">顯示更早的帳目</button></div>
   </section>
   <section class="pn p-stat">
-  <div><div class="head"><h2>每月支出與收到的經費</h2><select id="yr" aria-label="年份"></select></div><div id="months"></div></div>
-  <div><h2>錢花在哪裡</h2><div id="split" style="margin-top:12px"></div></div>
+  <div><div class="head"><h2>金流圖</h2><select id="yr" aria-label="年份"></select></div><div id="flow"></div><p id="flowinfo" class="fine" role="status"></p></div>
+  <div><h2 style="margin-bottom:12px">每月支出與收到的經費</h2><div id="months"></div></div>
   </section>
   <section class="pn p-set"><h2>設定</h2>
   <details id="setbox"><summary>餘額提醒</summary><form id="set" autocomplete="off" novalidate><div class="pair" id="obox" hidden><label>從哪一天開始記<input id="sfrom" type="date"></label><label>當時手上有多少錢<input id="sopen" inputmode="numeric"></label></div><label>餘額低於多少時提醒<input id="swarn" inputmode="numeric"></label><p id="serr" role="alert" class="trouble"></p><div class="row"><button class="main" id="ssave">儲存設定</button></div></form></details>
@@ -188,7 +190,7 @@ const sign=e=>IN.includes(e.cat)?e.amount:-e.amount;
 const num=s=>{const t=String(s).replace(/[,\s元$]/g,'').replace(/[０-９]/g,c=>c.charCodeAt(0)-65296);return /^\d+$/.test(t)?+t:NaN};
 let A,F,auth,db=null,offs=[],E=[],S={warn:0},loaded=false,ready=false,locked=false,busy=false,edit=null,parts=[],touched=false,shown=innerWidth<861?20:60,year='',undoFn=null,tid=0,plan=null,done=null;
 
-const tab=t=>{document.querySelector('main').dataset.tab=t;for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-current',b.dataset.tab===t||(t==='form'&&b.dataset.tab==='list'&&innerWidth>860))};
+const tab=t=>{document.querySelector('main').dataset.tab=t;for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-current',b.dataset.tab===t||(t==='form'&&b.dataset.tab==='list'&&innerWidth>860));if(t==='stat')flow()};
 const cat=()=>document.querySelector('[name=cat]:checked').value;
 const setCat=v=>{for(const r of document.getElementsByName('cat'))r.checked=r.value===v;kind()};
 // 快速價格：取同一種球最近 8 筆的單價，最多 3 種。價格變了，記過一次就會跟著更新
@@ -230,14 +232,26 @@ function list(){
     const d=new Date(e.date+'T00:00'),s=sign(e),more=[e.memo,e.calc,CL[e.claim]&&'報帳'+CL[e.claim],e.receipt&&'有收據',...whoby(e)].filter(Boolean).join('・');
     h+=`<button type="button" class="item${e.id===edit?' on':''}" data-id="${esc(e.id)}"><span class="n" style="text-align:start">${d.getMonth()+1}/${d.getDate()}</span><span>${esc(e.cat)}</span><span class="n${s>0?' plus':''}">${s>0?'+':'−'}${nt(Math.abs(s))}</span><small>週${'日一二三四五六'[d.getDay()]}</small><small>${esc(more)}</small><small class="n">餘 ${nt(e.bal)}</small></button>`}
   $('list').innerHTML=h||`<p class="empty">${E.length?'找不到符合的帳目。':'還沒有帳目。記下第一筆後會出現在這裡。'}</p>`;$('more').hidden=rows.length<=shown}
+// 金流圖：來源 → 這一年可用的錢 → 各類支出和剩下的錢。兩邊總和一定相等，透支時會多一條「先墊的錢」
+function flowData(y){const sum=f=>E.reduce((a,e)=>a+(f(e)?(OUT.includes(e.cat)?e.amount:sign(e)):0),0),n=f=>E.filter(f).length,now=y===today().slice(0,4);
+  const prev=E.reduce((a,e)=>a+(e.date.slice(0,4)<y?sign(e):0),0),end=E.reduce((a,e)=>a+(e.date.slice(0,4)<=y?sign(e):0),0),yr=c=>e=>e.cat===c&&e.date.startsWith(y),spent=OUT.reduce((a,c)=>a+sum(yr(c)),0);
+  const src=[['前一年留下',Math.max(0,prev),1],['期初餘額',sum(yr('期初餘額')),1],['收到經費',sum(yr('經費收入')),0,n(yr('經費收入'))],['報帳入帳',sum(yr('報帳入帳')),0,n(yr('報帳入帳'))],['先墊的錢',Math.max(0,-end),1]];
+  const use=[...OUT.map(c=>[c,sum(yr(c)),0,n(yr(c)),spent]).sort((a,b)=>b[1]-a[1]),['補前一年透支',Math.max(0,-prev),1],[now?'目前餘額':'年底餘額',Math.max(0,end),1]];
+  return[src,use].map(a=>a.filter(x=>x[1]>0))}
+function flow(){const W=$('flow').clientWidth;if(!W||!loaded)return;const[src,use]=flowData(year),tot=use.reduce((a,x)=>a+x[1],0);$('flowinfo').textContent='';
+  if(!tot)return $('flow').innerHTML=`<p class="empty">${esc(year)} 年還沒有金流。</p>`;
+  const k=230/tot,top=30,slot=x=>Math.max(x[1]*k,38)+8,hs=a=>a.reduce((s,x)=>s+slot(x),0),H=Math.max(hs(src),hs(use),230),lw=W<480?76:100,rw=W<480?92:130,x0=lw,x1=W-rw-8,xm=Math.round((x0+x1)/2)-4,py=top+(H-230)/2;
+  const side=(a,left)=>{let y=top+(H-hs(a))/2,q=py;return a.map(([t,v,keep,n,all])=>{const h=Math.max(v*k,1.5),sh=slot([t,v]),ny=y+(sh-h)/2,pa=left?x0+8:xm+8,pb=left?xm:x1,ya=left?ny:q,yb=left?q:ny,m=(pa+pb)/2,c=keep?'keep':'go',tx=left?x0-8:x1+16,g=h>5?.75:0;
+    const pct=all?Math.round(v/all*100):0,info=`${t}：${nt(v)} 元`+(n?`，共 ${n} 筆`:'')+(all?`，占支出 ${pct<1?'不到 1':pct}%`:'');
+    const out=`<g tabindex="0" role="img" aria-label="${esc(info)}" data-info="${esc(info)}"><rect class="hit" x="${left?0:xm+8}" y="${y}" width="${left?xm:W-xm-8}" height="${sh}"/><path class="band ${c}" d="M${pa} ${ya+g}C${m} ${ya+g} ${m} ${yb+g} ${pb} ${yb+g}V${yb+h-g}C${m} ${yb+h-g} ${m} ${ya+h-g} ${pa} ${ya+h-g}Z"/><rect class="${c}" x="${left?x0:x1}" y="${ny}" width="8" height="${h}" rx="${Math.min(3,h/2)}"/><text x="${tx}" y="${y+sh/2-3}" text-anchor="${left?'end':'start'}">${esc(t)}</text><text class="v" x="${tx}" y="${y+sh/2+15}" text-anchor="${left?'end':'start'}">${nt(v)}</text></g>`;y+=sh;q+=v*k;return out}).join('')};
+  $('flow').innerHTML=`<svg viewBox="0 0 ${W} ${top+H+4}" height="${top+H+4}" role="group" aria-label="${esc(year)} 年金流圖">${side(src,1)}${side(use,0)}<rect class="go" x="${xm}" y="${py}" width="8" height="230" rx="3"/><text x="${xm+8}" y="${py-10}" text-anchor="end">可用 ${nt(tot)}</text></svg>`}
 function charts(){
   const now=today().slice(0,7),ys=[...new Set([...E.map(e=>e.date.slice(0,4)),now.slice(0,4)])].sort().reverse();
   if(!ys.includes(year))year=now.slice(0,4);$('yr').innerHTML=ys.map(y=>`<option${y===year?' selected':''}>${esc(y)}</option>`).join('');
   const ms=[...Array(12)].map((_,i)=>year+'-'+p2(i+1)),v=ms.map(spend),top=Math.max(1,...v);
   $('months').innerHTML='<div class="y h"><span>月份</span><span>支出</span><span></span><span>餘額</span><span>經費</span></div>'+ms.map((m,i)=>{const fut=m>now,b=E.reduce((a,e)=>a+(e.date.slice(0,7)<=m?sign(e):0),0),s=got(m);
     return`<div class="y${m===now?' now':''}"><span>${i+1}月</span><span class="b" style="--w:${v[i]/top*100}%"></span><span class="n">${fut&&!v[i]?'':nt(v[i])}</span><span class="n">${fut?'':nt(b)}</span><span class="n plus">${s?'+'+nt(s):''}</span></div>`}).join('');
-  const cs=OUT.map(c=>[c,E.reduce((a,e)=>a+(e.cat===c&&e.date.startsWith(year)?e.amount:0),0)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),t=Math.max(1,...cs.map(x=>x[1]));
-  $('split').innerHTML=cs.map(([c,a])=>`<div class="c"><span>${c}</span><span class="b" style="--w:${a/t*100}%"></span><span class="n">${nt(a)}</span></div>`).join('')||`<p class="fine">${esc(year)} 年還沒有支出。</p>`;
+  flow();
   const w=E.filter(e=>e.claim==='todo'||e.claim==='wait');
   $('claims').innerHTML=w.map(e=>`<div class="claim"><span>${esc(e.memo||e.cat)}<br><small class="fine">${esc(e.date.replace(/-/g,'/'))}・${CL[e.claim]}</small></span><span class="n">${nt(e.amount)}</span>${locked?'':`<button type="button" data-claim="${esc(e.id)}">${e.claim==='todo'?'已送出':'款項已入帳'}</button>`}</div>`).join('');$('duebox').hidden=!w.length}
 function settings(){const first=S.got&&!S.has;$('obox').hidden=!first||!!E.length;if(first&&!locked&&!$('setbox').open){$('setbox').open=true;tab('set')}if($('set').contains(document.activeElement))return;$('sfrom').value=today().slice(0,4)+'-01-01';$('swarn').value=S.warn||''}
@@ -277,6 +291,7 @@ $('fee').addEventListener('change',fee);$('feeadd').onclick=()=>addParts(Array($
 $('quick').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=+b.dataset.p;if(p)addParts([p]);else{parts=[];$('amount').value='';calc()}};
 $('amount').oninput=()=>{parts=[];calc()};$('date').oninput=()=>{touched=true;peak()};
 $('list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)open(b.dataset.id)};
+for(const t of['pointerover','focusin','click'])$('flow').addEventListener(t,e=>{const g=e.target.closest('[data-info]');if(g)$('flowinfo').textContent=g.dataset.info});let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(flow,150)});
 $('q').oninput=$('fc').onchange=()=>{shown=innerWidth<861?20:60;list()};$('more').onclick=()=>{shown+=innerWidth<861?40:100;list()};$('yr').onchange=e=>{year=e.target.value;charts()};
 $('claims').onclick=async ev=>{const b=ev.target.closest('[data-claim]'),e=b&&E.find(x=>x.id===b.dataset.claim);if(!e||busy)return;busy=true;b.disabled=true;
   try{const ref=ent(e.id),back=ent('r-'+e.id),both=f=>{const b=F.writeBatch(db);f(b);return b.commit()};
@@ -341,7 +356,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(!touch
 
 // 登入前或沒有權限時，帳目完全不讀取；登出時把畫面上的資料清掉
 function gate(t,p,login,other){offs.forEach(f=>f());offs=[];E=[];S={warn:0};loaded=ready=locked=false;undoFn=null;$('toast').hidden=true;
-  for(const k of['list','months','split','claims','note','ge'])$(k).textContent='';for(const k of['bal','k1','k2','k3','k4'])$(k).textContent='—';
+  for(const k of['list','months','flow','claims','note','ge'])$(k).textContent='';for(const k of['bal','k1','k2','k3','k4'])$(k).textContent='—';
   $('top').classList.remove('low');$('say').textContent='登入後顯示';$('q').value=$('fc').value=$('ifile').value=$('iinfo').textContent='';plan=null;done=null;$('igo').hidden=$('iundo').hidden=true;blank();
   document.querySelector('main').hidden=true;$('setbox').open=false;$('gate').hidden=false;$('gt').textContent=t;$('gp').textContent=p;$('login').hidden=!login;$('other').hidden=!other}
 function enter(user,role){
