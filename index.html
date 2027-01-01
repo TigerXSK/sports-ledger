@@ -47,6 +47,7 @@ label,legend{font-weight:500;font-size:15px}label>input,label>select{margin-top:
 .chips .in span{border-style:dashed}.chips .in input:checked+span{border-style:solid}
 #amount{font-size:32px;min-height:60px}
 #quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#quick:empty{display:none}
+.feebox{display:grid;gap:12px;padding:4px 14px 14px;background:var(--soft);border-radius:6px}.feebox .fine{font-size:14px}#fee summary{padding-inline:14px;background:var(--soft);border-radius:6px}#feeadd{border-color:var(--go);font-weight:700}
 #calc{color:var(--dim);font-size:14px}#calc:empty{display:none}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .check{display:flex;align-items:center;gap:10px;min-height:44px}.check input{width:22px;min-height:22px;margin:0;accent-color:var(--go)}
@@ -108,6 +109,16 @@ footer{padding-block:30px 60px}summary{cursor:pointer;min-height:44px;display:fl
       <label class="in"><input type="radio" name="cat" id="cat8" value="報帳入帳"><span>報帳入帳</span></label>
       <label class="in" id="openchip" hidden><input type="radio" name="cat" id="cat9" value="期初餘額"><span>期初餘額</span></label>
     </div></fieldset>
+    <details id="fee" open><summary>台大新體算價</summary><div class="feebox">
+      <fieldset><legend>時段</legend><div class="chips"><label><input type="radio" name="pk" id="pk0" value="0" checked><span>離峰</span></label><label><input type="radio" name="pk" id="pk1" value="1"><span>尖峰</span></label></div></fieldset>
+      <p class="fine">週一至週五 17:00 前是離峰；晚上、週六日和政府調整放假日是尖峰。</p>
+      <label id="roombox">場地<select id="room"><option value="0">羽球場</option><option value="1">桌球室當羽球場</option></select></label>
+      <label>打球的人當中，收費最高的身分<select id="idc"><option value="0">在校學生</option><option value="1">教職員</option><option value="2">校友、眷屬、退休人員</option><option value="3">校外人士或沒帶證件</option></select></label>
+      <label class="check" id="mixbox"><input id="mix" type="checkbox">還有其他身分的人一起打（打八折）</label>
+      <div class="pair"><label><span id="unit">幾面</span><select id="courts"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label><label>幾小時<select id="hours"><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div>
+      <button type="button" id="feeadd"></button>
+      <p class="fine">依台大 2026/04/30 公告價。其他場館請直接填金額。</p>
+    </div></details>
     <div><label for="amount">金額（元）</label><input id="amount" class="n" inputmode="numeric" placeholder="0" style="margin-top:5px"><div id="quick"></div><p id="calc"></p></div>
     <div class="pair"><label>日期<input id="date" type="date"></label><label id="claimbox">報帳<select id="claim"><option value="none">不需報帳</option><option value="todo">待送出</option><option value="wait">等待入帳</option><option value="done">已結清</option></select></label></div>
     <label>說明（可不填）<input id="memo" maxlength="120" placeholder="例如：兩面場地、羽球一桶"></label>
@@ -151,13 +162,20 @@ const setCat=v=>{for(const r of document.getElementsByName('cat'))r.checked=r.va
 function prices(c){if(!/場地$/.test(c))return[];const r=[];for(const e of E.filter(e=>e.cat===c).slice(-8).reverse()){
   const k=+(e.memo.match(/[*x×](\d+)/i)?.[1]||1),u=/^[\d+*]+$/.test(e.calc)?e.calc.split('+').map(t=>parseInt(t)):[e.amount%k?e.amount:e.amount/k];
   for(const x of u)if(x>0&&!r.includes(x)&&r.length<3)r.push(x)}return r.sort((a,b)=>a-b)}
+// 台大綜合體育館每小時價格 [離峰,尖峰]，依序為學生、教職員、校友等、校外。調價時改這裡（2026/04/30 公告，附表三之二）
+const FEE={羽球場地:[[160,250],[240,350],[320,400],[400,500]],壁球場地:[[80,150],[120,210],[160,240],[200,300]],桌球場地:[[40,50],[60,70],[80,80],[100,100]]},ROOM=[[120,200],[180,280],[240,320],[300,400]];
+const unitFee=()=>{const c=cat(),i=+$('idc').value,t=c==='羽球場地'&&$('room').value==='1'?ROOM:FEE[c];return t?Math.round(t[i][$('pk1').checked?1:0]*(i&&$('mix').checked?.8:1)):0};
+function fee(){const c=cat();$('fee').hidden=!FEE[c];if(!FEE[c])return;$('roombox').hidden=c!=='羽球場地';$('mixbox').hidden=$('idc').value==='0';$('unit').textContent=c==='桌球場地'?'幾桌':c==='壁球場地'?'幾間':'幾面';
+  const u=unitFee(),n=$('courts').value*$('hours').value;$('feeadd').textContent=n>1?`加入 ${nt(u)} × ${n} ＝ ${nt(u*n)} 元`:`加入 ${nt(u)} 元`}
+function peak(){const w=new Date($('date').value+'T00:00').getDay();$(w===0||w===6?'pk1':'pk0').checked=true;fee()}
+function addParts(a){const v=num($('amount').value)||0;if(parts.reduce((x,y)=>x+y,0)!==v)parts=v?[v]:[];parts.push(...a);$('amount').value=parts.reduce((x,y)=>x+y,0);calc()}
 function kind(){const c=cat(),out=OUT.includes(c);$('claimbox').hidden=$('rbox').hidden=!out;
   const pr=prices(c);$('memo').placeholder=c==='經費收入'?'例如：1～3 月經費':'例如：兩面場地、羽球一桶';
-  $('quick').innerHTML=pr.map(p=>`<button type="button" data-p="${+p}">＋${nt(p)}</button>`).join('')+(pr.length?'<button type="button" data-p="0">清除</button>':'');calc()}
+  $('quick').innerHTML=pr.map(p=>`<button type="button" data-p="${+p}">＋${nt(p)}</button>`).join('')+(pr.length||FEE[c]?'<button type="button" data-p="0">清除</button>':'');calc();fee()}
 function calc(){$('calc').textContent=parts.length>1?parts.join('＋')+'＝'+nt(parts.reduce((a,b)=>a+b,0)):''}
-function blank(){edit=null;parts=[];touched=false;$('amount').value=$('memo').value='';$('date').value=today();$('claim').value='none';$('receipt').checked=false;$('openchip').hidden=true;if(cat()==='期初餘額')setCat('羽球場地');mode();kind()}
+function blank(){edit=null;parts=[];touched=false;$('mix').checked=false;$('idc').value=$('room').value='0';$('courts').value=$('hours').value='1';$('amount').value=$('memo').value='';$('date').value=today();$('claim').value='none';$('receipt').checked=false;$('openchip').hidden=true;if(cat()==='期初餘額')setCat('羽球場地');mode();kind();peak()}
 function mode(){$('ft').textContent=edit?'修改這筆':'記一筆';$('save').textContent=edit?'儲存修改':'記下這筆';$('cancel').hidden=$('del').hidden=!edit;$('err').textContent=''}
-function open(id){const e=E.find(x=>x.id===id);if(!e||locked)return;edit=id;parts=[];touched=true;$('openchip').hidden=e.cat!=='期初餘額';$('amount').value=e.amount;$('date').value=e.date;$('memo').value=e.memo;$('claim').value=e.claim;$('receipt').checked=e.receipt;setCat(e.cat);mode();list();$('f').scrollIntoView({block:'start'});$('amount').focus({preventScroll:true})}
+function open(id){const e=E.find(x=>x.id===id);if(!e||locked)return;edit=id;parts=[];touched=true;$('openchip').hidden=e.cat!=='期初餘額';$('amount').value=e.amount;$('date').value=e.date;$('memo').value=e.memo;$('claim').value=e.claim;$('receipt').checked=e.receipt;setCat(e.cat);peak();mode();list();$('f').scrollIntoView({block:'start'});$('amount').focus({preventScroll:true})}
 
 const start=()=>E.find(e=>e.cat==='期初餘額')?.date||'';
 const spend=ym=>E.reduce((a,e)=>a+(OUT.includes(e.cat)&&e.date.startsWith(ym)?e.amount:0),0);
@@ -212,9 +230,10 @@ $('f').addEventListener('submit',async ev=>{ev.preventDefault();if(busy)return;c
 $('del').onclick=async()=>{const e=E.find(x=>x.id===edit);if(!e||busy)return;busy=true;$('del').disabled=true;try{await put(F.deleteDoc(ent(e.id)));blank();toast(`已刪除：${e.cat} ${nt(e.amount)} 元`,()=>F.setDoc(ent(e.id),clean(e)))}catch(x){$('err').textContent=why(x)}busy=false;$('del').disabled=false;draw()};
 $('undo').onclick=async()=>{const fn=undoFn;undoFn=null;$('undo').hidden=true;try{if(fn)await put(fn());toast('已復原')}catch(e){toast(why(e))}};
 $('cancel').onclick=()=>{blank();list()};
-$('cats').onchange=()=>{parts=[];kind()};
-$('quick').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=+b.dataset.p;if(!p){parts=[];$('amount').value=''}else{const a=num($('amount').value)||0;if(parts.reduce((x,y)=>x+y,0)!==a)parts=a?[a]:[];parts.push(p);$('amount').value=parts.reduce((x,y)=>x+y,0)}calc()};
-$('amount').oninput=()=>{parts=[];calc()};$('date').oninput=()=>{touched=true};
+$('cats').onchange=()=>{if(parts.length)$('amount').value='';parts=[];kind()};
+$('fee').addEventListener('change',fee);$('feeadd').onclick=()=>addParts(Array($('courts').value*$('hours').value).fill(unitFee()));
+$('quick').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=+b.dataset.p;if(p)addParts([p]);else{parts=[];$('amount').value='';calc()}};
+$('amount').oninput=()=>{parts=[];calc()};$('date').oninput=()=>{touched=true;peak()};
 $('list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)open(b.dataset.id)};
 $('q').oninput=$('fc').onchange=()=>{shown=60;list()};$('more').onclick=()=>{shown+=100;list()};$('yr').onchange=e=>{year=e.target.value;charts()};
 $('claims').onclick=async ev=>{const b=ev.target.closest('[data-claim]'),e=b&&E.find(x=>x.id===b.dataset.claim);if(!e||busy)return;busy=true;b.disabled=true;
