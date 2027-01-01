@@ -12,13 +12,7 @@
 <link rel="icon" type="image/png" href="icon.png?v=2">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1513);--ink:light-dark(#10211d,#e9f2ee);--dim:light-dark(#53655f,#a3b5ae);--line:light-dark(#d5dfda,#2b3b36);--soft:light-dark(#eff5f1,#16231f);--court:#00463c;--go:light-dark(#00594c,#bfe3a8);--goink:light-dark(#fff,#0c1f17);--bad:light-dark(#c2361f,#ff8a75);--bar:light-dark(#00725f,#58b79f);--cream:#e6f5c8}
-/* 主題色：每個顏色都檢查過文字對比，淺色和深色畫面都適用 */
-html[data-theme=blue]{--bg:light-dark(#ffffff,#10141a);--ink:light-dark(#17202b,#e8edf4);--dim:light-dark(#58616d,#a9b2be);--line:light-dark(#d6dbe3,#2e3641);--soft:light-dark(#eff4fa,#181f28);--court:#0b376a;--go:light-dark(#154d8c,#b9d7fe);--goink:light-dark(#ffffff,#0f1b2b);--bar:light-dark(#2863ab,#74a7e8);--cream:#e4f0fe}
-html[data-theme=purple]{--bg:light-dark(#ffffff,#151219);--ink:light-dark(#211d29,#eeebf3);--dim:light-dark(#625e6b,#b3aebc);--line:light-dark(#dcd9e2,#37333f);--soft:light-dark(#f4f2f9,#1f1c26);--court:#412963;--go:light-dark(#583a84,#dbcaff);--goink:light-dark(#ffffff,#1d1728);--bar:light-dark(#6f4fa1,#af95df);--cream:#f1ebfe}
-html[data-theme=rose]{--bg:light-dark(#ffffff,#191114);--ink:light-dark(#291a20,#f3eaed);--dim:light-dark(#6b5b61,#bcacb2);--line:light-dark(#e2d8db,#3f3136);--soft:light-dark(#f9f1f4,#261a1e);--court:#5d1c3a;--go:light-dark(#7c2b50,#fdc0d7);--goink:light-dark(#ffffff,#27131b);--bar:light-dark(#9a3e67,#db87a8);--cream:#fee7ef}
-html[data-theme=brown]{--bg:light-dark(#ffffff,#18130f);--ink:light-dark(#261d17,#f1ece8);--dim:light-dark(#685e58,#b9afa8);--line:light-dark(#e0d9d5,#3c332d);--soft:light-dark(#f8f2ef,#241c17);--court:#552c0a;--go:light-dark(#723e14,#f2cbb2);--goink:light-dark(#ffffff,#24170f);--bar:light-dark(#8d5327,#cd9772);--cream:#fdeade}
-html[data-theme=gray]{--bg:light-dark(#ffffff,#131414);--ink:light-dark(#1e1f21,#eceded);--dim:light-dark(#5f6062,#b0b1b2);--line:light-dark(#dadbdb,#343537);--soft:light-dark(#f3f3f4,#1d1e1f);--court:#33393e;--go:light-dark(#474e55,#d0d5da);--goink:light-dark(#ffffff,#191b1c);--bar:light-dark(#5d646c,#9fa5ad);--cream:#eceff1}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1513);--ink:light-dark(#10211d,#e9f2ee);--dim:light-dark(#53655f,#a3b5ae);--line:light-dark(#d5dfda,#2b3b36);--soft:light-dark(#eff5f1,#16231f);--court:#00463c;--go:light-dark(#00594c,#bfe3a8);--goink:light-dark(#fff,#0c1f17);--bad:light-dark(#c2361f,#ff8a75);--bar:light-dark(#00725f,#58b79f);--cream:#e6f5c8;--on:#fff;--fill:var(--go);--fillink:var(--goink);--hot:color-mix(in srgb,var(--go) 84%,var(--goink))}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;overflow-x:clip}
@@ -32,16 +26,17 @@ input,select{width:100%;border:1px solid var(--dim);background:var(--bg);padding
 button:disabled{opacity:.55;cursor:default}
 .wrap{max-width:1440px;margin:auto;padding-inline:max(16px,4vw)}
 /* 羽球場 */
-header{background:var(--court);color:#fff;padding-block:16px}
-.court{display:grid;grid-template-columns:1.05fr 1fr;border:3px solid #fff}
-.near{padding:14px 22px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;border-inline-end:4px dashed #fff}
+header{background:var(--court);color:var(--on);padding-block:16px}
+.court{display:grid;grid-template-columns:1.05fr 1fr;border:3px solid var(--on)}
+.near{padding:14px 22px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;border-inline-end:4px dashed var(--on)}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px;margin-bottom:12px}.bar h1{font-size:20px;line-height:1.2;font-weight:700;flex:none}
 .near .n{font-size:clamp(52px,6vw,80px);line-height:.95;font-weight:700;letter-spacing:-.02em}
 .near small{display:block;font-size:16px}
 .near p{min-height:1.55em;color:var(--cream)}
 .low .near .n,.low .near p{color:#ffab9c}
-.far{display:grid;grid-template-columns:1fr 1fr;margin-inline-start:34px;border-inline-start:3px solid #fff}
-.far div{padding:10px 18px;border:0 solid #fff}
+html:not([data-theme=green]) .low .near .n{color:inherit}html:not([data-theme=green]) .low .near p{justify-self:start;align-self:flex-start;background:#fff;color:#b3261e;font-weight:700;border-radius:6px;padding:2px 10px;margin-top:6px}header :focus-visible{outline-color:var(--on)}
+.far{display:grid;grid-template-columns:1fr 1fr;margin-inline-start:34px;border-inline-start:3px solid var(--on)}
+.far div{padding:10px 18px;border:0 solid var(--on)}
 .far div:nth-child(odd){border-inline-end-width:3px}.far div:nth-child(-n+2){border-block-end-width:3px}
 .far dt{font-size:15px}.far dd{font-size:clamp(22px,3vw,32px);line-height:1.3}
 #note{padding:12px 0;font-weight:500}#note:not(:empty){border-bottom:1px solid var(--line)}
@@ -68,9 +63,9 @@ form{display:grid;gap:16px}
 label,legend{font-weight:500;font-size:15px}label>input,label>select{margin-top:5px;font-weight:400}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .chips label{position:relative;display:flex;cursor:pointer}
-.chips input{position:absolute;opacity:0;width:100%;height:100%;min-height:0;margin:0;cursor:pointer}
+.chips input{position:absolute;z-index:1;opacity:0;width:100%;height:100%;min-height:0;margin:0;cursor:pointer}
 .chips span{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--dim);border-radius:6px}
-.chips input:checked+span{background:var(--go);color:var(--goink);border-color:var(--go)}
+.chips input:checked+span{background:var(--fill);color:var(--fillink);border-color:var(--go)}
 .chips input:focus-visible+span{outline:3px solid #ff6f59;outline-offset:2px}
 .chips .in span{border-style:dashed}.chips .in input:checked+span{border-style:solid}
 #amount{font-size:32px;min-height:60px}
@@ -79,7 +74,7 @@ label,legend{font-weight:500;font-size:15px}label>input,label>select{margin-top:
 #calc{color:var(--dim);font-size:14px}#calc:empty{display:none}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .check{display:flex;align-items:center;gap:10px;min-height:44px}.check input{width:22px;min-height:22px;margin:0;accent-color:var(--go)}
-.main{background:var(--go);color:var(--goink);border-color:var(--go);font-weight:700;min-height:52px;flex:1}
+.main{background:var(--fill);color:var(--fillink);border-color:var(--go);font-weight:700;min-height:52px;flex:1}
 .row{display:flex;gap:10px;flex-wrap:wrap}.del{color:var(--bad);border-color:var(--bad)}
 #err{color:var(--bad);font-weight:500}#err:empty{display:none}
 .find{display:grid;grid-template-columns:1fr 150px;gap:10px;margin-block:14px 6px}
@@ -115,8 +110,8 @@ html{scrollbar-gutter:stable}html:has(dialog[open]){overflow:hidden}
 #toast{position:fixed;inset:auto 16px 16px;margin:auto;max-width:420px;background:color-mix(in srgb,var(--court) 45%,#000);color:#fff;border:1px solid #ffffff66;border-radius:8px;padding:8px 8px 8px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;z-index:5}
 #toast button{border-color:#fff}
 #gate{max-width:520px;padding-block:36px 70px;display:grid;gap:16px}#gate .main{flex:none;width:100%}
-#who{display:flex;align-items:center;gap:12px;min-width:0}#who[hidden]{display:none}#who p{min-width:0;text-align:end;line-height:1.3}#who span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}#who small{display:block;font-size:13px;color:var(--cream)}#who button{flex:none;background:transparent;color:#fff;border-color:#ffffff99}
-@media(max-width:620px){header{padding-block:14px}.court{grid-template-columns:minmax(0,1fr)}.near{border-inline-end:0;border-block-end:4px dashed #fff;padding:10px 14px;gap:2px}.near .n{font-size:50px}.far{margin:10px 0 0;border-inline-start:0;border-block-start:3px solid #fff}.far div{padding:6px 14px}.far dt{font-size:14px}.far dd{font-size:20px}.y{grid-template-columns:34px minmax(24px,1fr) 50px 54px 66px;gap:7px;font-size:14px}}
+#who{display:flex;align-items:center;gap:12px;min-width:0}#who[hidden]{display:none}#who p{min-width:0;text-align:end;line-height:1.3}#who span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}#who small{display:block;font-size:13px;color:var(--cream)}#who button{flex:none;background:transparent;color:inherit;border-color:currentColor}
+@media(max-width:620px){header{padding-block:14px}.court{grid-template-columns:minmax(0,1fr)}.near{border-inline-end:0;border-block-end:4px dashed var(--on);padding:10px 14px;gap:2px}.near .n{font-size:50px}.far{margin:10px 0 0;border-inline-start:0;border-block-start:3px solid var(--on)}.far div{padding:6px 14px}.far dt{font-size:14px}.far dd{font-size:20px}.y{grid-template-columns:34px minmax(24px,1fr) 50px 54px 66px;gap:7px;font-size:14px}}
 /* 動畫：彈簧曲線，只動透明度和位移，讓手機也順 */
 :root{--ease:cubic-bezier(.32,.72,0,1);--spring:cubic-bezier(.32,.72,0,1)}
 @supports (transition-timing-function:linear(0,1)){:root{--spring:linear(0,0.0478,0.1584,0.2955,0.4356,0.5653,0.6777,0.7703,0.8434,0.8991,0.9398,0.9684,0.9876,0.9996,1.0066,1.01,1.0111,1.0107,1.0096,1.0081,1.0065,1.0051,1.0038,1.0027,1.0019,1.0012,1.0007,1.0004,1)}}
@@ -130,21 +125,32 @@ details::details-content{height:0;opacity:0;overflow:clip;overflow-clip-margin:5
 select,.check,.check input,input[type=file],input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer}#flow g{cursor:pointer}
 /* 滑鼠移上去的提示；觸控裝置不套用，免得按完顏色卡住 */
 @media(hover:hover){button:not(:disabled):hover,.chips label:hover input+span{background:color-mix(in srgb,var(--go) 13%,var(--bg));border-color:var(--go);transform:translateY(-1px)}
-.main:not(:disabled):hover,.chips label:hover input:checked+span{background:color-mix(in srgb,var(--go) 84%,var(--goink));color:var(--goink)}.del:not(:disabled):hover{background:color-mix(in srgb,var(--bad) 13%,var(--bg));border-color:var(--bad)}
+.main:not(:disabled):hover,.chips label:hover input:checked+span{background:var(--hot);color:var(--fillink)}.del:not(:disabled):hover{background:color-mix(in srgb,var(--bad) 13%,var(--bg));border-color:var(--bad)}
 #tabs button:hover{background:none;color:var(--go);box-shadow:inset 0 -3px var(--line);transform:none}.item:not(:disabled):hover{background:var(--soft);border-color:var(--line);transform:none}
-#who button:hover,#toast button:hover{background:#ffffff2e;border-color:#fff}summary{transition:color .2s}summary:hover{color:var(--go);text-decoration:underline;text-underline-offset:4px}input:hover,select:hover{border-color:var(--go)}.check:hover{color:var(--go)}}
+#who button:hover,#toast button:hover{background:color-mix(in srgb,currentColor 18%,transparent);border-color:currentColor}summary{transition:color .2s}summary:hover{color:var(--go);text-decoration:underline;text-underline-offset:4px}input:hover,select:hover{border-color:var(--go)}.check:hover{color:var(--go)}}
 button:not(:disabled):active,.chips label:active input+span{transform:scale(.96)}.item:not(:disabled):active{transform:scale(.99)}#tabs button:active{transform:none}
 #toast{transition:opacity .25s ease-out,transform .5s var(--spring),display .3s allow-discrete}#toast[hidden]{opacity:0;transform:translateY(24px)}@starting-style{#toast:not([hidden]){opacity:0;transform:translateY(40px)}}
 @media(max-width:620px){#dlg{width:100%;max-width:none;max-height:calc(100dvh - 36px);margin:auto 0 0;border-radius:18px 18px 0 0}#dlg[open]{animation:up .5s var(--ease)}#dlg.out{animation:down .28s var(--ease) forwards}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,*::backdrop,*::details-content{transition-duration:.01s!important}#dlg[open]{animation:fade .15s}#dlg.out{animation:gone .15s forwards}button:not(:disabled):is(:hover,:active),.chips label:is(:hover,:active) input+span{transform:none}}
-#themes{margin:10px 0 28px}#themes i{width:18px;height:18px;border-radius:50%;margin-right:8px;background:var(--c);box-shadow:0 0 0 1.5px var(--bg)}#themes+#csv{margin-top:0}
+#themes{margin:10px 0 28px}#themes i{width:18px;height:18px;border-radius:50%;margin-right:8px;background:var(--c);box-shadow:0 0 0 1.5px var(--bg),0 0 0 2.5px var(--dim)}.spec{width:44px;height:20px;margin-right:8px;border-radius:5px;background:linear-gradient(90deg,#ff3b30,#ff9500,#ffd60a,#34c759,#32ade6,#5e5ce6,#ff2d92)}#tc.on+span{background:var(--fill);color:var(--fillink);border-color:var(--go)}#tc.on+span .spec{box-shadow:0 0 0 1.5px var(--bg)}#themes+#csv{margin-top:0}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 </style>
 <script>
-// 畫面出現前先套用這台裝置選過的主題色，才不會閃一下綠色
-const COURT={'green':'#00463c','blue':'#0b376a','purple':'#412963','rose':'#5d1c3a','brown':'#552c0a','gray':'#33393e'};
-function paint(t){if(!COURT[t])t='green';document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=COURT[t];return t}
-try{paint(localStorage.getItem('theme'))}catch{paint()}
+// 畫面出現前先套用這台裝置選過的主題色，才不會閃一下綠色。深綠是原本的配色，其他顏色都由 derive 推算，並保證文字看得清楚
+const PRESET={blue:'#0a66ff',sky:'#38bdf8',purple:'#7c4dff',pink:'#ec4c8b',red:'#e5322d',orange:'#ff9500',black:'#1c1c1e'},OLD={rose:'pink',brown:'orange',gray:'black'},HEX=/^#[0-9a-f]{6}$/i;
+const un=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),li=c=>c>.04045?((c+.055)/1.055)**2.4:c/12.92,ga=c=>c>.0031308?1.055*c**(1/2.4)-.055:12.92*c;
+const lum=h=>{const[r,g,b]=un(h).map(li);return .2126*r+.7152*g+.0722*b},ratio=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const lch=h=>{const[r,g,b]=un(h).map(li),l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b),A=1.9779984951*l-2.428592205*m+.4505937099*s,B=.0259040371*l+.7827717662*m-.808675766*s;return[.2104542553*l+.793617785*m-.0040720468*s,Math.hypot(A,B),Math.atan2(B,A)]};
+const hex=(L,C,H)=>{for(;;C=Math.max(0,C-.004)){const a=C*Math.cos(H),b=C*Math.sin(H),l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3,v=[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s];if(C===0||v.every(x=>x>-.001&&x<1.001))return'#'+v.map(x=>Math.round(255*ga(Math.min(1,Math.max(0,x)))).toString(16).padStart(2,'0')).join('')}};
+function derive(pick){let[L,C,H]=lch(pick);const k=Math.min(1,C/.12),n=(l,c)=>hex(l,c*k,H),move=(d,ok,h=pick)=>{for(let l=L;!ok(h)&&l>=0&&l<=1;)h=hex(l+=d,C,H);return h},mix=(h,t)=>'#'+un(h).map(x=>Math.round(255*(x*.86+t*.14)).toString(16).padStart(2,'0')).join('');
+  const soft=[n(.967,.011),n(.235,.014)],bg=['#ffffff',n(.185,.008)],white=ratio(pick,'#ffffff')>=2.95,DK='#15171a',on=white?'#ffffff':DK,fill=white?move(-.01,h=>ratio(h,'#ffffff')>=4.55):pick;
+  const go=[move(-.01,h=>ratio(h,soft[0])>=4.55),move(.01,h=>ratio(h,soft[1])>=4.6)],top=move(-.01,h=>ratio(h,'#ffffff')>=6.5&&lch(h)[0]<=.45);
+  const hot=[white?mix(fill,lch(fill)[0]<.3?1:0):mix(fill,1),mix(go[1],1)];
+  return{bg,ink:['#17191c',n(.95,.006)],dim:[n(.49,.014),n(.77,.012)],line:[n(.89,.01),n(.34,.014)],soft,court:[fill,top],on:[on,'#ffffff'],cream:[on,'#ffffff'],go,goink:['#ffffff',DK],fill:[fill,go[1]],fillink:[on,DK],hot,bar:[move(-.01,h=>ratio(h,'#ffffff')>=3.1),go[1]]}}
+const dusk=matchMedia('(prefers-color-scheme:dark)');
+function paint(t){t=OLD[t]||t;const r=document.documentElement,c=PRESET[t]||(HEX.test(t||'')?t.toLowerCase():'');r.removeAttribute('style');r.dataset.theme=!c?'green':PRESET[t]?t:'custom';r.dataset.pick=c;let top='#00463c';
+  if(c){const d=derive(c);for(const k in d)r.style.setProperty('--'+k,`light-dark(${d[k].join()})`);top=d.court[+dusk.matches]}document.querySelector('meta[name=theme-color]').content=top}
+const saved=()=>{try{return localStorage.getItem('theme')}catch{return null}};paint(saved());dusk.addEventListener('change',()=>paint(document.documentElement.dataset.pick||'green'));
 </script>
 </head>
 <body>
@@ -206,7 +212,7 @@ try{paint(localStorage.getItem('theme'))}catch{paint()}
   <section class="pn p-set"><h2>設定</h2>
   <details id="setbox"><summary>餘額提醒</summary><form id="set" autocomplete="off" novalidate><div class="pair" id="obox" hidden><label>從哪一天開始記<input id="sfrom" type="date"></label><label>當時手上有多少錢<input id="sopen" inputmode="numeric"></label></div><label>餘額低於多少時提醒<input id="swarn" inputmode="numeric"></label><p id="serr" role="alert" class="trouble"></p><div class="row"><button class="main" id="ssave">儲存設定</button></div></form></details>
   <details id="impbox"><summary>匯入帳目</summary><div style="max-width:560px;display:grid;gap:14px;margin-block:10px 24px"><label>選擇 Excel（.xlsx）或 CSV 檔，會先預覽，按確認才存入<input id="ifile" type="file" accept=".xlsx,.csv,text/csv" style="padding-top:8px"></label><p id="iinfo" role="status"></p><div class="row"><button type="button" class="main" id="igo" hidden>確認匯入</button><button type="button" class="del" id="iundo" hidden>撤回這次匯入</button></div></div></details>
-  <fieldset id="themes"><legend>主題色</legend><div class="chips"><label><input type="radio" name="theme" value="green"><span><i style="--c:#00594c"></i>深綠</span></label><label><input type="radio" name="theme" value="blue"><span><i style="--c:#154d8c"></i>海藍</span></label><label><input type="radio" name="theme" value="purple"><span><i style="--c:#583a84"></i>紫色</span></label><label><input type="radio" name="theme" value="rose"><span><i style="--c:#7c2b50"></i>莓紅</span></label><label><input type="radio" name="theme" value="brown"><span><i style="--c:#723e14"></i>咖啡</span></label><label><input type="radio" name="theme" value="gray"><span><i style="--c:#474e55"></i>石墨灰</span></label></div><p class="fine" style="margin-top:8px">只會改變這台裝置的畫面，別人看到的不受影響。</p></fieldset>
+  <fieldset id="themes"><legend>主題色</legend><div class="chips"><label><input type="radio" name="theme" value="green"><span><i style="--c:#00594c"></i>深綠</span></label><label><input type="radio" name="theme" value="blue"><span><i style="--c:#0a66ff"></i>藍</span></label><label><input type="radio" name="theme" value="sky"><span><i style="--c:#38bdf8"></i>天空藍</span></label><label><input type="radio" name="theme" value="purple"><span><i style="--c:#7c4dff"></i>紫</span></label><label><input type="radio" name="theme" value="pink"><span><i style="--c:#ec4c8b"></i>粉紅</span></label><label><input type="radio" name="theme" value="red"><span><i style="--c:#e5322d"></i>紅</span></label><label><input type="radio" name="theme" value="orange"><span><i style="--c:#ff9500"></i>橘</span></label><label><input type="radio" name="theme" value="black"><span><i style="--c:#1c1c1e"></i>黑</span></label><label><input type="color" id="tc" value="#0a66ff" aria-label="打開色譜，自己選主題色"><span><b class="spec"></b>自己選</span></label></div><p class="fine" style="margin-top:8px">按「自己選」會打開色譜。只會改變這台裝置的畫面，別人看到的不受影響。</p></fieldset>
   <button id="csv">下載帳目（CSV，可用 Excel 開啟）</button>
   </section>
   </div>
@@ -218,7 +224,7 @@ try{paint(localStorage.getItem('theme'))}catch{paint()}
     <details><summary>收到經費</summary><p>類別選「收到經費」，填實際收到的金額和日期。</p></details>
     <details><summary>看圖表</summary><p>在「統計」選年份。「剩下的錢」看手上的錢怎麼變化，手指或滑鼠在圖上移動，可以看每一天剩多少。「金流圖」看錢從哪裡來、花到哪裡。</p></details>
     <details><summary>匯入 Excel 和備份</summary><p>在「設定」打開「匯入帳目」，選 Excel 或 CSV 檔，看過預覽再確認。建議每個月按一次「下載帳目」留備份。</p></details>
-    <details><summary>換主題色</summary><p>在「設定」的「主題色」點一個顏色，馬上就會換，這台裝置下次打開也會記得。</p></details>
+    <details><summary>換主題色</summary><p>在「設定」的「主題色」點一個顏色，馬上就會換。按「自己選」會打開色譜，可以挑任何顏色。這台裝置下次打開也會記得。</p></details>
     <details id="bywho" hidden><summary>看是誰記的</summary><p>每筆帳會顯示登記、匯入和最後修改的人，由登入的帳號自動記下。登記的人不一定是付錢的人，代墊的人請寫在說明。</p></details>
   </aside>
 </div>
@@ -239,9 +245,11 @@ const num=s=>{const t=String(s).replace(/[,\s元$]/g,'').replace(/[０-９]/g,c=
 let A,F,auth,db=null,offs=[],E=[],S={warn:0},loaded=false,ready=false,locked=false,busy=false,edit=null,parts=[],touched=false,shown=innerWidth<861?20:60,year='',undoFn=null,tid=0,plan=null,done=null;
 
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
-const swatch=()=>{const r=document.querySelector(`[name=theme][value="${document.documentElement.dataset.theme}"]`);if(r)r.checked=true};swatch();
-$('themes').onchange=e=>{const t=e.target.value,go=()=>{paint(t);swatch()};try{localStorage.setItem('theme',t)}catch{}if(document.startViewTransition&&!calm.matches)document.startViewTransition(go).ready.catch(()=>{});else go()};
-addEventListener('storage',e=>{if(e.key==='theme'){paint(e.newValue);swatch()}});
+const swatch=()=>{const{theme,pick}=document.documentElement.dataset,own=theme==='custom';for(const r of document.querySelectorAll('[name=theme]'))r.checked=r.value===theme;$('tc').classList.toggle('on',own);if(own)$('tc').value=pick};swatch();
+const keep=t=>{try{localStorage.setItem('theme',t)}catch{}},wear=t=>{want=t;paint(t);swatch()};let hue=0,want;
+for(const r of document.querySelectorAll('[name=theme]'))r.onchange=()=>{want=r.value;keep(want);if(document.startViewTransition&&!calm.matches&&!document.hidden)document.startViewTransition(()=>wear(want)).ready.catch(()=>{});else wear(want)};
+$('tc').oninput=()=>{cancelAnimationFrame(hue);hue=requestAnimationFrame(()=>wear($('tc').value))};$('tc').onchange=()=>{cancelAnimationFrame(hue);keep($('tc').value);wear($('tc').value)};
+addEventListener('storage',e=>{if(e.key==='theme'){wear(e.newValue)}});
 const ink=()=>{const b=document.querySelector('#tabs [aria-current=true]');if(b?.offsetWidth)document.querySelector('#tabs i').style.transform=`translateX(${b.offsetLeft}px) scaleX(${b.offsetWidth/100})`};
 const tab=t=>{const m=document.querySelector('main'),same=m.dataset.tab===t;m.dataset.tab=t;for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-current',b.dataset.tab===t||(t==='form'&&b.dataset.tab==='list'&&innerWidth>860));ink();if(t==='stat'){cum(!same);flow()}
   if(!same)document.querySelector(t==='form'&&innerWidth>860?'.p-list':'.p-'+t)?.animate(calm.matches?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:calm.matches?120:380,easing:'cubic-bezier(.32,.72,0,1)'})};
