@@ -1,0 +1,6 @@
+# 避免把機密或帳目檔案推上公開的 repo
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+.env*
+*.xlsx
+*.csv
