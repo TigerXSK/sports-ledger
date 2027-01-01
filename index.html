@@ -245,7 +245,7 @@ function draw(){if(!loaded)return;head();list();charts();kind();settings()}
 function toast(t,fn){clearTimeout(tid);$('tt').textContent=t;undoFn=fn||null;$('undo').hidden=!fn;$('toast').hidden=false;tid=setTimeout(()=>$('toast').hidden=true,fn?9000:3500)}
 const why=e=>e?.code==='resource-exhausted'?'今天的免費用量已滿，這筆沒有存進去，請明天再試。':e?.code==='permission-denied'?'你目前只有檢視權限，這筆沒有存進去。':'沒有存進去，請檢查網路後再試一次。';
 // 登記人：by 登記、ed 最後修改，都取自登入的帳號，資料庫規則也會核對
-const SIGN=false; // 資料庫規則支援登記人欄位後改成 true
+const SIGN=true;
 const SIG=['by','byn','via','ed','edn','edat'],me=()=>({e:(auth.currentUser?.email||'').toLowerCase(),n:(auth.currentUser?.displayName||'').slice(0,60)});
 const mark=o=>{const u=me();return !SIGN||o.by===u.e&&!o.ed?{}:{ed:u.e,edn:u.n,edat:new Date().toISOString()}},now1=e=>E.find(x=>x.id===e.id)||e;
 function stamp(d,old,via){const r={...d},u=me();for(const k of SIG)delete r[k];if(!SIGN)return r;if(!old)return{...r,by:u.e,byn:u.n,...(via?{via}:{})};for(const k of['by','byn','via'])if(old[k])r[k]=old[k];return{...r,...mark(old)}}
